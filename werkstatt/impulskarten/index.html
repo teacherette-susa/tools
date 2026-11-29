@@ -1,0 +1,1149 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Impulskarten – Methoden-Werkstatt</title>
+<style>body{margin:0;background:#f8fafc}.ws-main{padding:20px 16px 48px}
+.ws-nav{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.3;background:#fff;border-bottom:1px solid #e2e8f0;position:relative;z-index:50}
+.ws-nav *{box-sizing:border-box}
+.ws-in{max-width:1200px;margin:0 auto;padding:8px 16px;display:flex;align-items:center;gap:14px;overflow-x:auto;scrollbar-width:thin}
+.ws-brand{display:inline-flex;align-items:center;gap:9px;font-weight:800;color:#0f172a;text-decoration:none;white-space:nowrap;padding:4px 6px;border-radius:10px}
+.ws-logo{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,#0c4a6e,#0369a1 60%,#0e7490);color:#fff;display:grid;place-items:center}
+.ws-logo svg{width:18px;height:18px}
+.ws-links{list-style:none;margin:0 0 0 auto;padding:0;display:flex;align-items:center;gap:4px}
+.ws-links a{display:inline-flex;align-items:center;gap:5px;padding:8px 12px;min-height:40px;border-radius:10px;color:#334155;font-weight:700;text-decoration:none;white-space:nowrap}
+.ws-links a:hover{background:#f1f5f9;color:#0f172a}
+.ws-links a[aria-current="page"]{background:#0369a1;color:#fff}
+.ws-links a svg{width:14px;height:14px;opacity:.75}
+.ws-sep{width:1px;height:24px;background:#e2e8f0;margin:0 6px}
+.ws-label{font-size:12px;font-weight:800;color:#64748b;text-transform:uppercase;letter-spacing:.06em;padding:0 4px;white-space:nowrap}
+.ws-sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.ws-nav a:focus-visible{outline:3px solid #1d4ed8;outline-offset:2px}
+@media print{.ws-nav{display:none!important}}
+</style>
+</head>
+<body>
+<nav class="ws-nav" aria-label="Methoden-Werkstatt"><div class="ws-in"><a class="ws-brand" href="../"><span class="ws-logo"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>Methoden-Werkstatt</a><ul class="ws-links"><li><a href="../scrum/">Scrum</a></li><li><a href="../grow/">GROW</a></li><li><a href="../design-thinking/">Design Thinking</a></li><li><a href="../gantt/">Gantt</a></li><li class="ws-sep" aria-hidden="true"></li><li class="ws-label" aria-hidden="true">Bausteine</li><li><a href="../kreativitaet/" target="_blank" rel="noopener">Kreativität<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg><span class="ws-sr"> (öffnet in neuem Tab)</span></a></li><li><a href="../retros/" target="_blank" rel="noopener">Retros<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg><span class="ws-sr"> (öffnet in neuem Tab)</span></a></li><li><a href="../impulskarten/" aria-current="page">Impulskarten</a></li></ul></div></nav>
+<main class="ws-main"><div id="karten-app" lang="de"></div></main>
+<script>
+(function(){
+  'use strict';
+  var host=document.getElementById('karten-app');
+  if(!host || host.shadowRoot) return;
+  var shadow=host.attachShadow({mode:'open'});
+  var KEYS=[];
+  var css = `
+    :host{all:initial;display:block;color-scheme:light}
+    *,*::before,*::after{box-sizing:border-box}
+    .app{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji";
+      font-size:16px;line-height:1.5;color:#0f172a;max-width:1000px;margin:0 auto;display:grid;gap:18px;text-align:left}
+    h2,h3,h4,p,ul,ol,figure{margin:0}
+    ul{padding:0}
+    button,input,select,textarea{font:inherit;color:inherit;margin:0}
+    [hidden]{display:none!important}
+    .sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+    :focus-visible{outline:3px solid #1d4ed8;outline-offset:2px;border-radius:6px}
+
+    /* Kopf */
+    .hero{background:linear-gradient(135deg,#0c4a6e,#0369a1 60%,#0e7490);color:#fff;border-radius:18px;padding:24px 26px;display:flex;gap:20px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+    .hero h2{font-size:clamp(1.4rem,2.8vw,1.9rem);line-height:1.2;font-weight:800}
+    .hero p{margin-top:6px;max-width:58ch;opacity:.95}
+    .letters{display:flex;gap:8px}
+    .letters span{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-weight:900;font-size:1.25rem;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35)}
+
+    /* Karten & Felder */
+    .card{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:18px 20px;box-shadow:0 1px 2px rgba(15,23,42,.04),0 8px 24px rgba(15,23,42,.05)}
+    .card-title{font-size:1.05rem;font-weight:800;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+    .grid{display:grid;gap:12px}
+    .cols{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+    .row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+    .field{display:grid;gap:4px;min-width:0}
+    .grow{flex:1 1 200px}
+    .label{font-size:.9rem;font-weight:700;color:#1e293b}
+    .hint{font-size:.85rem;color:#475569}
+    .input{width:100%;min-height:44px;padding:9px 12px;border:1px solid #6b7789;border-radius:10px;background:#fff;color:#0f172a}
+    .input:disabled{background:#f1f5f9;color:#64748b}
+    .input[aria-invalid="true"]{border-color:#b91c1c;box-shadow:0 0 0 1px #b91c1c}
+    textarea.input{min-height:96px;resize:vertical}
+    .code-wrap{position:relative}
+    .code-wrap .input{padding-right:52px;letter-spacing:.12em;font-weight:700}
+    .code-wrap .eye{position:absolute;right:4px;bottom:4px;width:40px;height:36px;border:0;border-radius:8px;background:transparent;cursor:pointer;display:grid;place-items:center;color:#334155}
+    .code-wrap .eye:hover{background:#f1f5f9}
+
+    /* Buttons */
+    .btn{appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:9px 16px;border-radius:10px;border:1px solid transparent;font-weight:700;cursor:pointer;line-height:1.2;white-space:nowrap;transition:background-color .15s,transform .15s,border-color .15s}
+    .btn:hover{transform:translateY(-1px)}
+    .btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+    .btn svg{width:18px;height:18px;flex:0 0 auto}
+    .btn-primary{background:#0369a1;color:#fff}.btn-primary:hover{background:#075985}
+    .btn-dark{background:#334155;color:#fff}.btn-dark:hover{background:#1e293b}
+    .btn-ghost{background:#fff;color:#0f172a;border-color:#a3b0c2}.btn-ghost:hover{background:#f8fafc;border-color:#64748b}
+    .btn-danger{background:#b91c1c;color:#fff}.btn-danger:hover{background:#991b1b}
+    .btn-sm{min-height:38px;padding:6px 12px;font-size:.9rem}
+    .icon-btn{flex:0 0 auto;width:40px;height:40px;display:inline-grid;place-items:center;border:1px solid transparent;border-radius:10px;background:transparent;color:#475569;cursor:pointer}
+    .icon-btn:hover{background:#fef2f2;color:#b91c1c;border-color:#fecaca}
+    .icon-btn svg{width:18px;height:18px}
+
+    /* Raum */
+    .status{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:#f1f5f9;border:1px solid #cbd5e1;font-weight:700;font-size:.9rem}
+    .status::before{content:"";width:10px;height:10px;border-radius:50%;background:#94a3b8}
+    .status[data-state="online"]{background:#ecfdf5;border-color:#a7f3d0;color:#065f46}
+    .status[data-state="online"]::before{background:#16a34a}
+    .status[data-state="connecting"]{background:#fffbeb;border-color:#fde68a;color:#92400e}
+    .status[data-state="connecting"]::before{background:#d97706}
+    .status[data-state="error"]{background:#fef2f2;border-color:#fecaca;color:#991b1b}
+    .status[data-state="error"]::before{background:#dc2626}
+    .people{list-style:none;display:flex;gap:8px;flex-wrap:wrap}
+    .people li{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border:1px solid #e2e8f0;border-radius:999px;background:#f8fafc;font-size:.92rem}
+    .people li::before{content:"";width:8px;height:8px;border-radius:50%;background:#16a34a}
+    .people .role{color:#475569;font-size:.82rem}
+    .privacy{font-size:.85rem;color:#475569;border-top:1px solid #e2e8f0;padding-top:10px}
+
+    /* SMART-Ziel */
+    .smart{border-left:6px solid #0369a1;background:linear-gradient(90deg,#f0f9ff,#fff 60%)}
+    .smart-text{font-size:1.08rem;font-weight:600;white-space:pre-wrap;overflow-wrap:anywhere}
+    .smart-text.empty{color:#64748b;font-weight:400;font-style:italic}
+
+    /* Tabs */
+    .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+    .tab{appearance:none;border:2px solid #e2e8f0;background:#fff;border-radius:14px;padding:10px 12px;cursor:pointer;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center;text-align:left;transition:border-color .15s,background-color .15s}
+    .tab:hover{border-color:var(--c)}
+    .tab .letter{grid-row:1/3;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;font-weight:900;font-size:1.15rem;background:var(--soft);color:var(--c)}
+    .tab .t-name{font-weight:800;line-height:1.2}
+    .tab .t-sub{font-size:.8rem;color:#475569;line-height:1.3}
+    .tab[aria-selected="true"]{background:var(--c);border-color:var(--c);color:#fff}
+    .tab[aria-selected="true"] .t-sub{color:#fff;opacity:.92}
+    .tab[aria-selected="true"] .letter{background:rgba(255,255,255,.2);color:#fff}
+
+    /* Panel */
+    .panel{position:relative;overflow:hidden;padding-top:24px}
+    .panel::before{content:"";position:absolute;inset:0 0 auto 0;height:6px;background:var(--grad)}
+    .panel-head{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-start;margin-bottom:16px}
+    .panel-head h3{font-size:1.3rem;font-weight:800;display:flex;align-items:center;gap:10px}
+    .panel-head h3 .badge{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--c);color:#fff;font-size:1.05rem}
+    .panel-head p{color:#334155;margin-top:4px}
+
+    /* Timer */
+    .timer{border:1px solid #e2e8f0;border-radius:12px;padding:10px 12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#f8fafc;min-width:min(100%,420px)}
+    .timer .mins{width:84px;min-height:40px;padding:6px 8px}
+    .timer .clock{font-variant-numeric:tabular-nums;font-size:1.35rem;font-weight:800;min-width:72px;color:#1e293b}
+    .timer.running .clock{color:var(--c)}
+    .timer.done{background:#fef2f2;border-color:#fecaca}
+    .timer.done .clock{color:#b91c1c}
+    .timer .bar{flex:1 1 100%;height:6px;border-radius:99px;background:#e2e8f0;overflow:hidden}
+    .timer .bar i{display:block;height:100%;background:var(--c);width:100%;transition:width .5s linear}
+
+    /* Fragen */
+    .qlist{display:grid;gap:14px}
+    .q{border:1px solid #e2e8f0;border-left:5px solid var(--c);border-radius:12px;padding:14px 16px;display:grid;gap:10px;background:#fff}
+    .q-head{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+    .q-prompt{font-weight:800;font-size:1rem;line-height:1.35;display:block;padding-top:8px}
+    details.help summary{cursor:pointer;font-size:.9rem;font-weight:700;color:var(--c);width:max-content;max-width:100%;padding:2px 0}
+    details.help ul{margin:6px 0 0 1.2em;color:#334155;font-size:.92rem}
+    details.help li{margin:3px 0}
+    .q-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    .thumbs{list-style:none;display:flex;gap:8px;flex-wrap:wrap}
+    .thumbs li{position:relative}
+    .thumb{width:86px;height:86px;border-radius:10px;border:1px solid #cbd5e1;overflow:hidden;padding:0;background:#f8fafc;cursor:zoom-in;display:block}
+    .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+    .thumbs .rm{position:absolute;top:-8px;right:-8px;width:28px;height:28px;border-radius:50%;border:1px solid #cbd5e1;background:#fff;color:#b91c1c;display:grid;place-items:center;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+    .thumbs .rm svg{width:14px;height:14px}
+    .subs{display:grid;gap:8px;border-top:1px dashed #cbd5e1;padding-top:10px}
+    .subs-title{font-size:.85rem;font-weight:800;color:#475569;text-transform:uppercase;letter-spacing:.04em}
+    .sub{display:grid;grid-template-columns:1fr auto;gap:6px 8px;align-items:end;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px}
+    .sub .field{grid-column:1}
+    .sub textarea.input{min-height:70px}
+    details.add-sub summary{cursor:pointer;font-weight:700;font-size:.9rem;color:#334155;width:max-content;padding:4px 0}
+    details.add-sub .row{margin-top:8px}
+    .notes{background:#fffdf5;border:1px dashed #d6c79a;border-radius:12px;padding:14px 16px}
+    .add-q{border-top:1px solid #e2e8f0;padding-top:16px;margin-top:2px}
+    .empty{color:#64748b;font-style:italic}
+    .img-note{font-size:.85rem;color:#475569}
+
+    /* Export */
+    .io{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    .io .hint{flex:1 1 240px}
+
+    /* Toast */
+    .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:2147483000;display:flex;gap:12px;align-items:center;max-width:calc(100vw - 32px);background:#0f172a;color:#fff;padding:12px 16px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.3);font-weight:600}
+    .toast button{border:1px solid rgba(255,255,255,.5);background:transparent;color:#fff;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer;min-height:36px}
+    .toast :focus-visible{outline-color:#93c5fd}
+
+    /* Dialoge */
+    dialog{border:0;padding:0;border-radius:16px;width:min(94vw,560px);box-shadow:0 24px 60px rgba(0,0,0,.3);color:#0f172a;background:#fff}
+    dialog::backdrop{background:rgba(15,23,42,.6)}
+    .dlg-body{padding:20px 22px;display:grid;gap:10px}
+    .dlg-body h3{font-size:1.15rem;font-weight:800}
+    .dlg-foot{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;padding:14px 22px;background:#f8fafc;border-top:1px solid #e2e8f0}
+    dialog.lightbox{width:min(96vw,1100px);background:#0f172a;color:#fff}
+    .lightbox figure{display:grid;gap:8px;padding:14px}
+    .lightbox img{max-width:100%;max-height:78vh;margin:0 auto;display:block;border-radius:8px}
+    .lightbox figcaption{text-align:center;font-size:.9rem;opacity:.9}
+    .lightbox .dlg-foot{background:#0f172a;border-color:#1e293b}
+
+    @media (max-width:720px){
+      .tabs{grid-template-columns:1fr 1fr}
+      .hero{padding:20px}
+      .card{padding:16px}
+      .letters{display:none}
+    }
+    @media (prefers-reduced-motion:reduce){*{transition:none!important}.btn:hover{transform:none}}
+    @media (forced-colors:active){.tab[aria-selected="true"]{outline:3px solid Highlight}}
+    @media print{
+      .no-print,.tabs,.timer,.q-tools .btn,.add-q,details.add-sub,.icon-btn,.thumbs .rm{display:none!important}
+      [role="tabpanel"][hidden]{display:block!important}
+      .card{box-shadow:none;break-inside:avoid}
+    }
+  `;
+  /* ================= Icons ================= */
+  var I = {
+    trash:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',
+    x:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+    eye:'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+    img:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg>',
+    plus:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+    link:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>',
+    down:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>',
+    up:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>',
+    print:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z"/></svg>'
+  };
+
+  /* ================= Hilfsfunktionen ================= */
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(m){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]; }); }
+  function uid(){ return Math.random().toString(36).slice(2,9); }
+  function byId(id){ return shadow.getElementById(id); }
+  function $(s){ return shadow.querySelector(s); }
+  function $$(s){ return Array.prototype.slice.call(shadow.querySelectorAll(s)); }
+  function clone(o){ return JSON.parse(JSON.stringify(o)); }
+
+  // Repariert typische Kodierungsfehler und HTML-Entities aus alten Speicherst\u00e4nden/Importen
+  function fixMojibake(s){
+    return String(s==null?'':s)
+      .replace(/\u00c3\u201e/g,'\u00c4').replace(/\u00c3\u00a4/g,'\u00e4').replace(/\u00c3\u2013/g,'\u00d6').replace(/\u00c3\u00b6/g,'\u00f6')
+      .replace(/\u00c3\u0153/g,'\u00dc').replace(/\u00c3\u00bc/g,'\u00fc').replace(/\u00c3\u0178/g,'\u00df')
+      .replace(/\u00e2\u20ac\u201c/g,'\u2013').replace(/\u00e2\u20ac\u201d/g,'\u2014').replace(/\u00e2\u20ac\u017e/g,'\u201e').replace(/\u00e2\u20ac\u0153/g,'\u201c')
+      .replace(/\u00e2\u20ac\u2122/g,'\u2019').replace(/\u00e2\u20ac\u00a2/g,'\u2022');
+  }
+  function decodeEntities(s){
+    s = String(s==null?'':s);
+    if(!/&(#\d+|#x[0-9a-f]+|[a-z]+);/i.test(s)) return s;
+    s = s.replace(/&amp;(#\d+;|#x[0-9a-fA-F]+;|ndash;|mdash;)/gi,'&$1');
+    var ta=document.createElement('textarea'); ta.innerHTML=s; return ta.value;
+  }
+  function clean(s){ return decodeEntities(fixMojibake(s)); }
+  function canon(s){ return clean(s).replace(/\s*[\u2013\u2014-]\s*/g,'-').replace(/\s+/g,' ').trim().toLowerCase(); }
+  function fmtTime(sec){ sec=Math.max(0,Math.round(sec)); var m=Math.floor(sec/60), s=sec%60; return (m<10?'0':'')+m+':'+(s<10?'0':'')+s; }
+  function slug(s){ return (s||'').toLowerCase().replace(/\u00e4/g,'ae').replace(/\u00f6/g,'oe').replace(/\u00fc/g,'ue').replace(/\u00df/g,'ss').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40); }
+
+  var BRAIN_RULES=['Quantit\u00e4t vor Qualit\u00e4t','Kritik zur\u00fcckstellen','Auf Ideen anderer aufbauen (\u201eJa, und \u2026\u201c)','Wilde Ideen sind willkommen','Eine Idee pro Notiz','Beim Thema bleiben'];
+  var METHODS=[
+    ['understand','Stakeholder-Map','Alle Beteiligten und Betroffenen sichtbar machen.','1. Die Nutzer:innen in die Mitte schreiben.\n2. Direkt Beteiligte im inneren Kreis erg\u00e4nzen.\n3. Indirekt Betroffene und Entscheider:innen au\u00dfen erg\u00e4nzen.\n4. Beziehungen mit Linien verbinden.\n5. Markieren: Wen kennen wir noch zu wenig?'],
+    ['understand','W-Fragen','Die Challenge mit Wer, Was, Wann, Wo, Warum und Wie durchleuchten.','1. Zu jeder W-Frage notieren, was ihr wisst.\n2. Wissen und Vermutungen trennen.\n3. Offene Fragen sammeln \u2013 sie steuern die n\u00e4chsten Schritte.'],
+    ['understand','Annahmen pr\u00fcfen','Was glauben wir zu wissen \u2013 und was davon ist belegt?','1. Jede Annahme auf eine eigene Notiz schreiben.\n2. Sortieren: belegt, vermutet, unbekannt.\n3. Die riskantesten Annahmen zuerst \u00fcberpr\u00fcfen.'],
+    ['observe','Interview','Mit Betroffenen sprechen \u2013 zuh\u00f6ren statt erkl\u00e4ren.','1. Offene Fragen vorbereiten.\n2. Nach konkreten Erlebnissen fragen: \u201eErz\u00e4hl vom letzten Mal, als \u2026\u201c\n3. Nachhaken: \u201eWarum?\u201c, \u201eWie hast du dich gef\u00fchlt?\u201c\n4. Zu zweit arbeiten: eine Person fragt, eine notiert w\u00f6rtliche Zitate.'],
+    ['observe','5 \u00d7 Warum','Hinter das Offensichtliche schauen.','1. Mit einer Aussage oder einem Problem starten.\n2. F\u00fcnfmal nacheinander \u201eWarum?\u201c fragen.\n3. Die letzte Antwort zeigt oft das eigentliche Bed\u00fcrfnis.'],
+    ['observe','Beobachtung vor Ort','Menschen in ihrer echten Umgebung erleben.','1. Ort und Zeitpunkt w\u00e4hlen, an dem die Herausforderung auftritt.\n2. Nur beschreiben, nicht bewerten.\n3. Auf Umwege und Tricks achten \u2013 sie zeigen ungel\u00f6ste Bed\u00fcrfnisse.'],
+    ['observe','Empathy Map','Ordnen, was Nutzer:innen sagen, tun, denken und f\u00fchlen.','1. Vier Felder zeichnen: Sagen, Tun, Denken, F\u00fchlen.\n2. Beobachtungen und Zitate einsortieren.\n3. Widerspr\u00fcche markieren \u2013 dort stecken oft die spannendsten Einsichten.'],
+    ['define','Persona','Eine typische Nutzerin oder einen typischen Nutzer greifbar machen.','1. Name, Alter, Rolle und eine kleine Skizze.\n2. Ziele, W\u00fcnsche und Frustrationen notieren.\n3. Ein typisches Zitat erg\u00e4nzen.\n4. Nur aufnehmen, was ihr beobachtet oder geh\u00f6rt habt.'],
+    ['define','Point of View','Nutzer:in, Bed\u00fcrfnis und Erkenntnis in einem Satz verbinden.','Satzmuster:\n[Nutzer:in] braucht [Bed\u00fcrfnis], weil [\u00fcberraschende Erkenntnis].\n\nPr\u00fcffragen: Ist es konkret? Steckt keine L\u00f6sung drin? \u00dcberrascht es?'],
+    ['define','Wie-k\u00f6nnten-wir-Frage','Aus der Sichtweise eine offene, l\u00f6sungsorientierte Frage machen.','Satzmuster:\nWie k\u00f6nnten wir [Nutzer:in] helfen, [Bed\u00fcrfnis] \u2026?\n\n\u2022 Nicht zu eng \u2013 keine L\u00f6sung vorgeben\n\u2022 Nicht zu weit \u2013 sonst fehlt der Fokus\n\u2022 Mehrere Varianten formulieren und die beste w\u00e4hlen'],
+    ['ideate','Brainstorming-Regeln','Viele Ideen in kurzer Zeit \u2013 ohne Bewertung.',BRAIN_RULES.map(function(r){ return '\u2022 '+r; }).join('\n')],
+    ['ideate','Brainwriting 6-3-5','Schriftlich Ideen sammeln und weiterentwickeln.','1. Sechs Personen schreiben je drei Ideen in f\u00fcnf Minuten.\n2. Blatt weitergeben und die Ideen der anderen weiterdenken.\n3. Nach sechs Runden liegen bis zu 108 Ideen vor.'],
+    ['ideate','Dot-Voting','Gemeinsam und schnell die vielversprechendsten Ideen ausw\u00e4hlen.','1. Alle Ideen sichtbar machen.\n2. Jede Person bekommt drei Punkte.\n3. Punkte still vergeben \u2013 auch mehrere auf eine Idee.\n4. Die Ideen mit den meisten Punkten weiterverfolgen.\n\nTipp: Die Ideenwand im Projektraum hat das eingebaut.'],
+    ['prototype','Papierprototyp','Eine Idee in Minuten mit Papier, Stift und Schere greifbar machen.','1. Die wichtigsten Teile der Idee skizzieren.\n2. Ausschneiden, kleben, beschriften.\n3. Nicht sch\u00f6n, sondern verst\u00e4ndlich bauen.\n4. Nach 15 Minuten: Was fehlt noch zum Testen?'],
+    ['prototype','Storyboard','Die Nutzung der Idee als kurze Bildgeschichte zeigen.','1. Vier bis sechs Felder zeichnen.\n2. Ausgangslage, Problem, Nutzung der L\u00f6sung, Ergebnis.\n3. Strichm\u00e4nnchen reichen \u2013 es geht um die Geschichte.'],
+    ['prototype','Rollenspiel','Die L\u00f6sung durchspielen statt erkl\u00e4ren.','1. Rollen verteilen: Nutzer:in, Umfeld und ggf. die \u201eL\u00f6sung\u201c.\n2. Szene kurz absprechen, dann spielen.\n3. Danach fragen: Was hat \u00fcberrascht? Wo hakt es?'],
+    ['test','Feedback-Raster','R\u00fcckmeldungen in vier Feldern sammeln.','Vier Felder:\n\u2022 Gef\u00e4llt mir\n\u2022 W\u00fcnsche mir\n\u2022 Fragen\n\u2022 Neue Ideen\n\nW\u00e4hrend des Tests mitschreiben, danach gemeinsam auswerten.'],
+    ['test','Testen ohne Erkl\u00e4ren','Den Prototyp f\u00fcr sich sprechen lassen.','1. Prototyp \u00fcbergeben und eine Aufgabe stellen.\n2. Nicht erkl\u00e4ren, nicht verteidigen.\n3. Um lautes Denken bitten: \u201eSag, was dir durch den Kopf geht.\u201c\n4. Beobachten und notieren.'],
+    ['test','Iteration planen','Aus dem Feedback den n\u00e4chsten Schritt ableiten.','1. Erkenntnisse sortieren.\n2. Entscheiden: verbessern, neu denken oder umsetzen?\n3. In die passende Phase zur\u00fcckspringen \u2013 Design Thinking ist keine Einbahnstra\u00dfe.']
+  ];
+
+  var style=document.createElement('style'); style.textContent=css;
+  var app=document.createElement('div'); app.className='app';
+  app.innerHTML =
+    '<header class="hero"><div><h2>Impulskarten</h2>'+
+      '<p>Lern-, Impuls- und Moderationskarten erstellen, zeigen, drucken und weitergeben \u2013 mit Vorder- und R\u00fcckseite, Bild, Audio und Video. Fragen aus GROW und Design Thinking lassen sich direkt \u00fcbernehmen.</p></div></header>'+
+    '<div class="toast" id="toast" role="status" aria-live="polite" hidden><span id="toastText"></span><button type="button" id="undoBtn" hidden>R\u00fcckg\u00e4ngig</button></div>'+
+    '<dialog id="askDlg" aria-labelledby="askTitle" aria-describedby="askText"><div class="dlg-body"><h3 id="askTitle"></h3><p id="askText"></p></div><div class="dlg-foot" id="askBtns"></div></dialog>';
+  shadow.append(style, app);
+  var undoSnap=null;
+  function captureFocus(){
+    var a=shadow.activeElement; if(!a) return null;
+    return {id:a.id, s:a.selectionStart, e:a.selectionEnd};
+  }
+  function restoreFocus(f){
+    if(!f || !f.id) return;
+    var el=byId(f.id); if(!el) return;
+    el.focus({preventScroll:true});
+    try{ if(f.s!=null) el.setSelectionRange(f.s,f.e); }catch(_){}
+  }
+  /* ================= Statusmeldung & R\u00fcckfrage ================= */
+  var toastTimer=null;
+  var undoFn=null;
+  function announce(msg, undo){
+    var box=byId('toast'), txt=byId('toastText'), btn=byId('undoBtn');
+    undoFn = undo===true ? growUndo : (typeof undo==='function' ? undo : null);
+    clearTimeout(toastTimer); txt.textContent=''; box.hidden=false; btn.hidden=!undoFn;
+    setTimeout(function(){ txt.textContent=msg; },30);
+    toastTimer=setTimeout(function(){ box.hidden=true; undoFn=null; }, undoFn?9000:5000);
+  }
+  function growUndo(){
+    if(!undoSnap) return;
+    var imgs=collectImages(); adopt(JSON.parse(undoSnap)); restoreImages(imgs,true); undoSnap=null;
+    renderAll(); autosave(); sendSnapshot();
+  }
+  byId('undoBtn').addEventListener('click',function(){ var f=undoFn; undoFn=null; if(f){ f(); announce('Wiederhergestellt.'); } });
+  function ask(title,text,buttons){
+    return new Promise(function(resolve){
+      var dlg=byId('askDlg'), wrap=byId('askBtns'), result=null, prev=shadow.activeElement;
+      byId('askTitle').textContent=title; byId('askText').textContent=text; wrap.innerHTML='';
+      buttons.forEach(function(b){
+        var el=document.createElement('button'); el.type='button'; el.className='btn '+(b.cls||'btn-ghost'); el.textContent=b.label;
+        el.addEventListener('click',function(){ result=b.value; dlg.close(); }); wrap.appendChild(el);
+      });
+      dlg.addEventListener('close',function h(){ dlg.removeEventListener('close',h); if(prev && prev.focus) prev.focus(); resolve(result); });
+      dlg.showModal(); wrap.firstChild.focus();
+    });
+  }
+
+  function compressImage(file,max,quality){
+    return new Promise(function(resolve,reject){
+      var fr=new FileReader();
+      fr.onload=function(){
+        var img=new Image();
+        img.onload=function(){
+          var r=Math.min(max/img.width,max/img.height,1), w=Math.round(img.width*r), h=Math.round(img.height*r);
+          var c=document.createElement('canvas'); c.width=w; c.height=h;
+          var ctx=c.getContext('2d'); ctx.fillStyle='#fff'; ctx.fillRect(0,0,w,h); ctx.drawImage(img,0,0,w,h);
+          resolve(c.toDataURL('image/jpeg',quality));
+        };
+        img.onerror=reject; img.src=fr.result;
+      };
+      fr.onerror=reject; fr.readAsDataURL(file);
+    });
+  }
+  function download(name,content,mime){
+    var blob=new Blob(['\ufeff',content],{type:mime+';charset=utf-8'}), url=URL.createObjectURL(blob), a=document.createElement('a');
+    a.href=url; a.download=name; a.style.display='none'; shadow.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(url); a.remove(); },1000);
+  }
+  /* ================= Impulskarten (Flippinator) ================= */
+  var CKEY='werkstatt_cards_v1';
+  var CPAL=['#0369a1','#b45309','#6d28d9','#047857','#be123c','#0f766e','#4338ca','#a16207'];
+  var MEDIA=[{m:'image',label:'Bild',accept:'image/*'},{m:'video',label:'Video',accept:'video/*'},{m:'audio',label:'Audio',accept:'audio/*'}];
+  var MEDIA_KEYS=['image','video','audio','backImage','backVideo','backAudio'];
+  var deck={title:'',mode:'light',infoFirst:true,numbered:true,printBacks:true,layout:'2',items:[]};
+  var cIdx=0, cBack=false, cView='card', mediaTarget=null;
+
+  function plural(n,one,many){ return n+' '+(n===1?one:many); }
+  function isHex(h){ return /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(h||''); }
+  function fullHex(h){ h=String(h).replace('#',''); if(h.length===3) h=h.split('').map(function(c){ return c+c; }).join(''); return '#'+h.toLowerCase(); }
+  function rgbOf(h){ h=fullHex(h).slice(1); return [0,2,4].map(function(i){ return parseInt(h.substr(i,2),16); }); }
+  function tint(rgb,t){ return rgb.map(function(c){ return Math.round(c+(255-c)*t); }); }
+  function hexOf(a){ return '#'+a.map(function(c){ return ('0'+c.toString(16)).slice(-2); }).join(''); }
+  function lumOf(a){ var c=a.map(function(v){ v/=255; return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4); }); return 0.2126*c[0]+0.7152*c[1]+0.0722*c[2]; }
+  function ratio(a,b){ var x=lumOf(a), y=lumOf(b); return (Math.max(x,y)+0.05)/(Math.min(x,y)+0.05); }
+  function look(color,mode){
+    var rgb=rgbOf(isHex(color)?color:'#0369a1');
+    if(mode==='dark'){
+      var a=tint(rgb,0.9), b=tint(rgb,0.74);
+      return {bg:'linear-gradient(135deg,'+hexOf(a)+','+hexOf(b)+')', fg:'#1e293b', chip:'rgba(15,23,42,.09)', edge:hexOf(rgb), ratio:ratio([30,41,59],b)};
+    }
+    var l=tint(rgb,0.2);
+    return {bg:'linear-gradient(135deg,'+hexOf(l)+','+hexOf(rgb)+')', fg:'#ffffff', chip:'rgba(0,0,0,.24)', edge:hexOf(rgb), ratio:ratio([255,255,255],l)};
+  }
+  function lookCss(L){ return 'background:'+L.bg+';color:'+L.fg+';--chip:'+L.chip+';--edge:'+L.edge; }
+  function hasBack(c){ return !!((c.backTitle||'').trim()||(c.backText||'').trim()||c.backImage||c.backVideo||c.backAudio); }
+  function sideData(c,back){
+    return back ? {title:c.backTitle||c.title||'', text:c.backText||'', image:c.backImage, video:c.backVideo, audio:c.backAudio}
+                : {title:c.title||'', text:c.text||'', image:c.image, video:c.video, audio:c.audio};
+  }
+  function altFor(c,back){ var s=back?(c.backTitle||c.backText||c.title||c.text):(c.title||c.text); return 'Bild zur Karte'+(s?': '+String(s).slice(0,80):''); }
+  function cardInner(c,back,n,numbered){
+    var s=sideData(c,back), hasText=!!(s.title.trim()||s.text.trim());
+    var media = s.video ? '<video src="'+esc(s.video)+'" controls playsinline preload="metadata"></video>'
+              : s.image ? '<img src="'+esc(s.image)+'" alt="'+esc(altFor(c,back))+'">' : '';
+    return (numbered?'<span class="fc-num" aria-hidden="true">'+n+'</span>':'')+
+      (hasBack(c)?'<span class="fc-side" aria-hidden="true">'+(back?'R\u00fcckseite':'Vorderseite')+'</span>':'')+
+      (media?'<div class="fc-media '+(hasText?'small':'large')+'">'+media+'</div>':'')+
+      (s.title.trim()?'<p class="fc-title">'+esc(s.title)+'</p>':'')+
+      (s.text.trim()?'<p class="fc-text">'+esc(s.text)+'</p>':'')+
+      (!hasText&&!media&&!s.audio?'<p class="fc-text" style="opacity:.75">(leere Karte)</p>':'')+
+      (s.audio?'<audio src="'+esc(s.audio)+'" controls preload="none" aria-label="Audio zur Karte"></audio>':'')+
+      (!back&&c.tags&&c.tags.length?'<ul class="fc-tags" aria-label="Tags">'+c.tags.map(function(t){ return '<li>#'+esc(t)+'</li>'; }).join('')+'</ul>':'');
+  }
+  function safeUrl(u){ u=String(u||'').trim(); return /^(https?:\/\/|data:(image|video|audio)\/)/i.test(u)?u:''; }
+  function parseTags(raw){ var seen={}, out=[]; String(raw||'').split(/[,;\s]+/).forEach(function(t){ t=t.replace(/^#+/,'').trim(); if(t && !seen[t.toLowerCase()]){ seen[t.toLowerCase()]=1; out.push(t); } }); return out; }
+  function blankCard(o){
+    var c={id:'c_'+uid(),title:'',text:'',color:CPAL[deck.items.length%CPAL.length],tags:[],image:'',video:'',audio:'',backTitle:'',backText:'',backImage:'',backVideo:'',backAudio:''};
+    if(o) Object.keys(o).forEach(function(k){ if(o[k]!=null) c[k]=o[k]; });
+    return c;
+  }
+  function normCard(o,i){
+    if(!o || typeof o!=='object') return null;
+    var c=blankCard();
+    ['title','text','backTitle','backText'].forEach(function(k){ c[k]=String(o[k]==null?'':o[k]); });
+    if(/^[\w-]{1,40}$/.test(o.id||'')) c.id=o.id;
+    c.color = isHex(o.color) ? fullHex(o.color) : CPAL[(i||0)%CPAL.length];
+    c.tags = Array.isArray(o.tags) ? o.tags.map(String).filter(Boolean) : parseTags(o.tags);
+    MEDIA_KEYS.forEach(function(k){ c[k]=safeUrl(o[k]); });
+    return c;
+  }
+
+  /* ---------- Speichern ---------- */
+  function loadDeck(){
+    try{
+      var d=JSON.parse(localStorage.getItem(CKEY)||'null');
+      if(d && Array.isArray(d.items)){
+        deck.title=String(d.title||''); deck.mode=d.mode==='dark'?'dark':'light';
+        deck.infoFirst=d.infoFirst!==false; deck.numbered=d.numbered!==false; deck.printBacks=d.printBacks!==false;
+        deck.layout=['1','2','4'].indexOf(String(d.layout))>-1?String(d.layout):'2';
+        deck.items=d.items.map(normCard).filter(Boolean);
+      }
+    }catch(_){}
+  }
+  var cSaveT=null, cWarned=false;
+  function saveDeck(){
+    clearTimeout(cSaveT);
+    cSaveT=setTimeout(function(){
+      try{ localStorage.setItem(CKEY,JSON.stringify(deck)); }
+      catch(e){
+        try{
+          var lite=JSON.parse(JSON.stringify(deck));
+          lite.items.forEach(function(c){ MEDIA_KEYS.forEach(function(k){ if(/^data:/.test(c[k])) c[k]=''; }); });
+          localStorage.setItem(CKEY,JSON.stringify(lite));
+        }catch(_){}
+        if(!cWarned){ cWarned=true; announce('Der Browserspeicher ist voll: Hochgeladene Medien der Karten werden nicht dauerhaft gesichert. Bitte als HTML-Kartenset exportieren.'); }
+      }
+    },300);
+  }
+
+  /* ---------- Styles ---------- */
+  var CARD_CSS =
+    '.fc{position:relative;border-radius:18px;padding:46px 28px 26px;min-height:300px;display:flex;flex-direction:column;gap:10px;box-shadow:0 10px 30px rgba(15,23,42,.16);border:1px solid rgba(0,0,0,.06);cursor:pointer;transition:transform .16s ease;text-align:left}'+
+    '.fc.turn{transform:perspective(1000px) rotateY(90deg)}'+
+    '.fc-num,.fc-side{position:absolute;top:12px;background:var(--chip);padding:3px 11px;border-radius:999px;font-weight:800;font-size:.82rem}'+
+    '.fc-num{left:14px}.fc-side{right:14px;font-weight:700}'+
+    '.fc-media{margin:0 auto}.fc-media.small{width:30%;min-width:120px;max-width:220px}.fc-media.large{width:90%;max-width:620px}'+
+    '.fc-media img,.fc-media video{width:100%;height:auto;border-radius:12px;display:block}'+
+    '.fc-title{font-weight:800;font-size:1.25rem;line-height:1.35;margin:0}'+
+    '.fc-text{font-weight:600;font-size:clamp(1.05rem,2vw,1.35rem);line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}'+
+    '.fc-tags{list-style:none;display:flex;gap:6px;flex-wrap:wrap;margin:auto 0 0;padding:0}'+
+    '.fc-tags li{background:var(--chip);padding:2px 10px;border-radius:999px;font-size:.85rem;font-weight:700}'+
+    '.fc audio{width:100%;margin-top:6px}'+
+    '.fc-tile{width:100%;min-height:150px;border:0;border-radius:14px;padding:38px 14px 14px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:6px;position:relative;box-shadow:0 4px 14px rgba(15,23,42,.14);font:inherit;transition:transform .15s}'+
+    '.fc-tile:hover{transform:translateY(-2px)}.fc-tile .fc-num{top:9px;left:10px}'+
+    '.fc-icons{position:absolute;top:10px;right:12px;font-size:.85rem}'+
+    '.fc-thumb{height:90px;border-radius:10px;overflow:hidden;display:block}.fc-thumb img{width:100%;height:100%;object-fit:cover;display:block}'+
+    '.fc-tt{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap;font-weight:600}'+
+    '@media (prefers-reduced-motion:reduce){.fc,.fc-tile{transition:none}}';
+  var FC_CSS =
+    '.fc-head{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-start}'+
+    '.seg{display:inline-flex;border:1px solid #a3b0c2;border-radius:10px;overflow:hidden;background:#fff}'+
+    '.seg button{border:0;background:transparent;padding:8px 14px;min-height:42px;font-weight:700;cursor:pointer}'+
+    '.seg button+button{border-left:1px solid #a3b0c2}.seg button[aria-pressed="true"]{background:#0369a1;color:#fff}'+
+    '.seg .sw{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px;border:1px solid rgba(0,0,0,.2)}'+
+    '.fc-checks{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end}'+
+    '.chk{display:inline-flex;align-items:center;gap:8px;min-height:40px;font-weight:600;cursor:pointer}'+
+    '.chk input{width:18px;height:18px;accent-color:#0369a1}'+
+    'details.fc-details{margin-top:16px;border:1px solid #e2e8f0;border-radius:14px;background:#f8fafc}'+
+    'details.fc-details>summary{cursor:pointer;padding:12px 16px;font-weight:800;list-style:none;display:flex;align-items:center;gap:10px}'+
+    'details.fc-details>summary::-webkit-details-marker{display:none}'+
+    'details.fc-details>summary::before{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .15s}'+
+    'details.fc-details[open]>summary::before{transform:rotate(45deg)}'+
+    '.fc-create-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;padding:0 14px 14px}'+
+    '.fc-box{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:14px;display:grid;gap:8px;align-content:start}'+
+    '.fc-box h4{font-size:1rem;font-weight:800;margin:0}.fc-box textarea.input{min-height:110px}'+
+    '.fc-empty{text-align:center;padding:36px 16px;color:#475569;border:2px dashed #cbd5e1;border-radius:14px;margin-top:16px}'+
+    '.fc-empty strong{display:block;color:#0f172a;font-size:1.05rem;margin-bottom:4px}'+
+    '.fc-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:18px 0 12px}'+
+    '.fc-count{font-weight:800;margin:0}'+
+    '.fc-stage{max-width:760px;margin:0 auto}'+
+    '.fc-nav{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:14px}'+
+    '.fc-ind{font-weight:800;min-width:72px;text-align:center;font-variant-numeric:tabular-nums}'+
+    '.fc-keys{text-align:center;margin-top:6px}'+
+    '#fcEditBody{padding:0 16px 16px;display:grid;gap:14px}'+
+    '.fc-ed-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}'+
+    '.fc-sec fieldset{border:1px solid #e2e8f0;border-radius:12px;padding:12px 14px;margin:0;display:grid;gap:10px;min-width:0;background:#fff}'+
+    '.fc-sec legend{font-weight:800;padding:0 6px}'+
+    '.fc-media-ctl{display:grid;gap:6px;border-top:1px dashed #e2e8f0;padding-top:10px}'+
+    '.fc-prev img,.fc-prev video{max-width:200px;max-height:120px;border-radius:8px;display:block}.fc-prev audio{width:100%;max-width:280px}'+
+    '.input-sm{min-height:38px;padding:6px 10px;font-size:.92rem}'+
+    '.contrast{font-size:.88rem;font-weight:700;margin:0}.contrast.bad{color:#b91c1c}.contrast.ok{color:#047857}'+
+    '.fc-grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;padding:0;margin:0}'+
+    '.fc-grid li.dragging{opacity:.4}.fc-grid li.over .fc-tile{outline:3px dashed #0369a1;outline-offset:3px}'+
+    '.fc-export{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;border-top:1px solid #e2e8f0;margin-top:22px;padding-top:16px}'+
+    '.btn-danger-ghost{background:#fff;color:#b91c1c;border-color:#f0b9b9}.btn-danger-ghost:hover{background:#fef2f2}'+
+    '@media print{.fc-sec{display:none!important}}';
+  var st2=document.createElement('style'); st2.textContent=CARD_CSS+FC_CSS; shadow.appendChild(st2);
+
+  /* ---------- Grundger\u00fcst ---------- */
+  var phaseOptions='';
+  var fcSec=document.createElement('section');
+  fcSec.className='card fc-sec'; fcSec.setAttribute('aria-labelledby','fc-h');
+  fcSec.innerHTML =
+    '<div class="fc-head">'+
+      '<div><h3 class="card-title" id="fc-h" style="margin-bottom:4px">Dein Kartenset</h3>'+
+      '<p class="hint">Lern-, Impuls- und Moderationskarten mit Vorder- und R\u00fcckseite, Bild, Audio und Video. Die Karten bleiben auf diesem Ger\u00e4t.</p></div>'+
+      '<div class="seg" role="group" aria-label="Kartenschrift">'+
+        '<button type="button" data-cmode="light" aria-pressed="true"><span class="sw" style="background:#0369a1" aria-hidden="true"></span>Helle Schrift</button>'+
+        '<button type="button" data-cmode="dark" aria-pressed="false"><span class="sw" style="background:#e0f2fe" aria-hidden="true"></span>Dunkle Schrift</button>'+
+      '</div>'+
+    '</div>'+
+    '<div class="cols" style="margin-top:14px">'+
+      '<div class="field"><label class="label" for="fcTitle">Titel des Kartensets</label><input class="input" id="fcTitle" type="text" placeholder="z. B. Reflexionsimpulse"></div>'+
+      '<div class="fc-checks"><label class="chk"><input type="checkbox" id="fcNum"> Nummern anzeigen</label><label class="chk"><input type="checkbox" id="fcInfo"> Titelkarte beim Export</label></div>'+
+    '</div>'+
+
+    '<details class="fc-details" id="fcCreate"><summary>Karten erstellen</summary><div class="fc-create-grid">'+
+      '<div class="fc-box"><h4>Design-Thinking-Methodenkarten</h4><p class="hint">'+METHODS.length+' Karten mit bew\u00e4hrten Methoden f\u00fcr alle sechs Phasen: vorne eine Kurzbeschreibung, hinten die Anleitung.</p>'+
+        '<button type="button" class="btn btn-primary" id="fcMethods">Methodenkarten laden</button></div>'+
+      '<form class="fc-box" data-cform="quick" novalidate><h4>Schnell aus Leitfragen</h4>'+
+        '<label class="label" for="fcQuick">Eine Frage pro Zeile</label>'+
+        '<textarea class="input" id="fcQuick" placeholder="Was lief gut?&#10;Was k\u00f6nnen wir verbessern?&#10;Was nehmen wir mit?"></textarea>'+
+        '<button type="submit" class="btn btn-primary">Karten erzeugen</button></form>'+
+      '<form class="fc-box" data-cform="grow" novalidate><h4>Aus GROW oder Design Thinking</h4>'+
+        '<p class="hint">\u00dcbernimmt die Fragen eines Raums, der auf diesem Ger\u00e4t gespeichert ist. Leitfragen landen auf der R\u00fcckseite.</p>'+
+        '<label class="label" for="fcSrc">Quelle</label><select class="input" id="fcSrc"></select>'+
+        '<p class="hint" id="fcSrcHint" hidden>Auf diesem Ger\u00e4t ist noch kein GROW- oder Design-Thinking-Raum gespeichert.</p>'+
+        '<label class="label" for="fcPhase">Phase</label><select class="input" id="fcPhase"></select>'+
+        '<label class="chk"><input type="checkbox" id="fcWithAns"> Antworten auf die R\u00fcckseite</label>'+
+        '<button type="submit" class="btn btn-primary">Fragen \u00fcbernehmen</button></form>'+
+      '<form class="fc-box" data-cform="single" novalidate><h4>Einzelne Karte</h4>'+
+        '<label class="label" for="fcSTitle">Titel (optional)</label><input class="input" id="fcSTitle" type="text">'+
+        '<label class="label" for="fcSText">Text</label><textarea class="input" id="fcSText" style="min-height:80px"></textarea>'+
+        '<div class="row"><div class="field" style="width:90px"><label class="label" for="fcSColor">Farbe</label><input class="input" id="fcSColor" type="color" value="#0369a1" style="padding:4px;cursor:pointer"></div>'+
+        '<div class="field grow"><label class="label" for="fcSTags">Tags</label><input class="input" id="fcSTags" type="text" placeholder="#team, reflexion"></div></div>'+
+        '<button type="submit" class="btn btn-primary">Karte hinzuf\u00fcgen</button>'+
+        '<p class="hint">Bild, Audio, Video und R\u00fcckseite erg\u00e4nzt du danach unter \u201eDiese Karte bearbeiten\u201c.</p></form>'+
+      '<div class="fc-box"><h4>Importieren</h4>'+
+        '<p class="hint">Excel- oder CSV-Datei mit den Spalten <em>Titel, Kartentext, Farbcode, Bild, Audio, Video, Tags, Rueckseite Titel, Rueckseite Text, Rueckseite Bild, Rueckseite Audio, Rueckseite Video</em> \u2013 oder ein exportiertes HTML-Kartenset (auch aus dem alten Flippinator).</p>'+
+        '<button type="button" class="btn btn-ghost" id="fcImportBtn">'+I.up+'Datei importieren</button>'+
+        '<input type="file" id="fcImportFile" accept=".xlsx,.xls,.csv,.html,.htm" hidden></div>'+
+    '</div></details>'+
+
+    '<div class="fc-empty" id="fcEmpty"><strong>Noch keine Karten</strong>Erstelle oben dein erstes Kartenset.</div>'+
+    '<div id="fcMain" hidden>'+
+      '<div class="fc-bar"><p class="fc-count" id="fcCount"></p>'+
+        '<div class="seg" role="group" aria-label="Kartenansicht"><button type="button" data-cview="card" aria-pressed="true">Einzelkarte</button><button type="button" data-cview="grid" aria-pressed="false">\u00dcbersicht</button></div></div>'+
+      '<div id="fcCardView">'+
+        '<div class="fc-stage"><div class="fc" id="fcCard" tabindex="0" role="group" aria-roledescription="Karte"></div></div>'+
+        '<div class="fc-nav">'+
+          '<button type="button" class="btn btn-ghost" id="fcPrev"><span aria-hidden="true">\u2190</span> Zur\u00fcck</button>'+
+          '<button type="button" class="btn btn-primary" id="fcFlip">Umdrehen</button>'+
+          '<span class="fc-ind" id="fcInd"></span>'+
+          '<button type="button" class="btn btn-ghost" id="fcRand">Zufallskarte</button>'+
+          '<button type="button" class="btn btn-ghost" id="fcNext">Weiter <span aria-hidden="true">\u2192</span></button>'+
+        '</div>'+
+        '<p class="hint fc-keys">Tastatur: Karte anw\u00e4hlen, mit \u2190 \u2192 bl\u00e4ttern, Leertaste dreht um.</p>'+
+        '<details class="fc-details" id="fcEdit"><summary>Diese Karte bearbeiten</summary><div id="fcEditBody"></div></details>'+
+      '</div>'+
+      '<div id="fcGridView" hidden><p class="hint" style="margin-bottom:10px">Karte anklicken zum \u00d6ffnen. Reihenfolge per Ziehen \u00e4ndern \u2013 oder im Editor mit \u201eNach vorne / Nach hinten\u201c.</p><ol class="fc-grid" id="fcGrid"></ol></div>'+
+      '<div class="fc-export">'+
+        '<div class="field"><label class="label" for="fcLayout">Druck-Layout</label><select class="input" id="fcLayout"><option value="1">1 Karte pro Seite (quer)</option><option value="2">2 Karten pro Seite</option><option value="4">4 Karten pro Seite</option></select></div>'+
+        '<label class="chk"><input type="checkbox" id="fcBacks"> R\u00fcckseiten mitdrucken</label>'+
+        '<button type="button" class="btn btn-dark" id="fcPrint">'+I.print+'Drucken / PDF</button>'+
+        '<button type="button" class="btn btn-ghost" id="fcHtml">'+I.down+'HTML-Kartenset</button>'+
+        '<button type="button" class="btn btn-ghost" id="fcXlsx">'+I.down+'Excel</button>'+
+        '<button type="button" class="btn btn-danger-ghost" id="fcClear">'+I.trash+'Alle Karten l\u00f6schen</button>'+
+      '</div>'+
+    '</div>'+
+    '<input type="file" id="fcMediaFile" hidden>'+
+    '<p class="sr" id="fcLive" aria-live="polite"></p>';
+  app.appendChild(fcSec);
+
+  /* ---------- Rendern ---------- */
+  function cLive(msg){ var el=byId('fcLive'); el.textContent=''; setTimeout(function(){ el.textContent=msg; },40); }
+  function curCard(){ return deck.items[cIdx]; }
+
+  function renderDeck(){
+    var n=deck.items.length;
+    if(cIdx>=n) cIdx=Math.max(0,n-1);
+    byId('fcEmpty').hidden = n>0;
+    byId('fcMain').hidden = n===0;
+    $$('[data-cmode]').forEach(function(b){ b.setAttribute('aria-pressed',String(b.getAttribute('data-cmode')===deck.mode)); });
+    $$('[data-cview]').forEach(function(b){ b.setAttribute('aria-pressed',String(b.getAttribute('data-cview')===cView)); });
+    if(shadow.activeElement!==byId('fcTitle')) byId('fcTitle').value=deck.title;
+    byId('fcNum').checked=deck.numbered; byId('fcInfo').checked=deck.infoFirst;
+    byId('fcBacks').checked=deck.printBacks; byId('fcLayout').value=deck.layout;
+    if(!n) return;
+    var backs=deck.items.filter(hasBack).length;
+    byId('fcCount').textContent=plural(n,'Karte','Karten')+(backs?' \u00b7 '+backs+' mit R\u00fcckseite':'');
+    byId('fcCardView').hidden = cView!=='card';
+    byId('fcGridView').hidden = cView!=='grid';
+    renderCard(); renderEditor(); renderCGrid();
+  }
+  function renderCard(){
+    var c=curCard(), el=byId('fcCard'); if(!c) return;
+    var n=deck.items.length;
+    el.style.cssText=lookCss(look(c.color,deck.mode));
+    el.innerHTML=cardInner(c,cBack,cIdx+1,deck.numbered);
+    el.setAttribute('aria-label','Karte '+(cIdx+1)+' von '+n+(hasBack(c)?(cBack?', R\u00fcckseite':', Vorderseite'):''));
+    byId('fcInd').textContent=(cIdx+1)+' / '+n;
+    byId('fcPrev').disabled=cIdx===0; byId('fcNext').disabled=cIdx===n-1;
+    byId('fcRand').disabled=n<2;
+    var f=byId('fcFlip'); f.disabled=!hasBack(c); f.textContent=cBack?'Vorderseite zeigen':'R\u00fcckseite zeigen';
+  }
+  function renderCGrid(){
+    byId('fcGrid').innerHTML=deck.items.map(function(c,i){
+      var icons=(hasBack(c)?'\u2194 ':'')+((c.audio||c.backAudio)?'\ud83d\udd0a ':'')+((c.video||c.backVideo)?'\ud83c\udfac':'');
+      return '<li draggable="true" data-cid="'+esc(c.id)+'"><button type="button" class="fc-tile" data-copen="'+i+'" style="'+lookCss(look(c.color,deck.mode))+'">'+
+        (deck.numbered?'<span class="fc-num" aria-hidden="true">'+(i+1)+'</span>':'')+
+        (icons?'<span class="fc-icons" aria-hidden="true">'+icons+'</span>':'')+
+        (c.image?'<span class="fc-thumb"><img src="'+esc(c.image)+'" alt=""></span>':'')+
+        (c.title?'<strong>'+esc(c.title)+'</strong>':'')+'<span class="fc-tt">'+esc(c.text||(c.title?'':'(leere Karte)'))+'</span>'+
+        '<span class="sr">Karte '+(i+1)+(hasBack(c)?', mit R\u00fcckseite':'')+' \u00f6ffnen</span></button></li>';
+    }).join('');
+  }
+  var gridTimer=null;
+  function scheduleGrid(){ clearTimeout(gridTimer); gridTimer=setTimeout(renderCGrid,250); }
+
+  function edField(key,label,val,area){
+    var id='fce-'+key;
+    return '<div class="field"><label class="label" for="'+id+'">'+label+'</label>'+
+      (area ? '<textarea class="input" id="'+id+'" data-ce="'+key+'" style="min-height:90px">'+esc(val)+'</textarea>'
+            : '<input class="input" type="text" id="'+id+'" data-ce="'+key+'" value="'+esc(val)+'">')+'</div>';
+  }
+  function edMedia(c,back){
+    var sideLbl=back?'R\u00fcckseite':'Vorderseite';
+    return MEDIA.map(function(md){
+      var k=back?'back'+md.m.charAt(0).toUpperCase()+md.m.slice(1):md.m, v=c[k]||'', prev='';
+      if(v){
+        if(md.m==='image') prev='<img src="'+esc(v)+'" alt="'+esc(altFor(c,back))+'">';
+        else if(md.m==='video') prev='<video src="'+esc(v)+'" controls preload="metadata"></video>';
+        else prev='<audio src="'+esc(v)+'" controls preload="none" aria-label="Audio ('+sideLbl+')"></audio>';
+      }
+      return '<div class="fc-media-ctl"><span class="label">'+md.label+'</span>'+
+        (prev?'<div class="fc-prev">'+prev+'</div>':'')+
+        '<div class="row" style="align-items:center">'+
+          '<button type="button" class="btn btn-ghost btn-sm" data-cpick="'+k+'" data-accept="'+md.accept+'">'+(v?'Ersetzen':'Datei w\u00e4hlen')+'<span class="sr"> \u2013 '+md.label+', '+sideLbl+'</span></button>'+
+          (v?'<button type="button" class="btn btn-ghost btn-sm" data-cdel="'+k+'">Entfernen<span class="sr"> \u2013 '+md.label+', '+sideLbl+'</span></button>':'')+
+        '</div>'+
+        '<label class="sr" for="fce-'+k+'">'+md.label+'-Adresse ('+sideLbl+')</label>'+
+        '<input class="input input-sm" id="fce-'+k+'" data-curl="'+k+'" type="url" inputmode="url" placeholder="oder Adresse einf\u00fcgen (https://\u2026)" value="'+(v && !/^data:/.test(v)?esc(v):'')+'">'+
+      '</div>';
+    }).join('');
+  }
+  function contrastHint(c){
+    var L=look(c.color,deck.mode), r=Math.round(L.ratio*10)/10;
+    if(L.ratio<4.5) return '<p class="contrast bad" id="fcContrast">\u26a0 Geringer Kontrast ('+String(r).replace('.',',')+':1). W\u00e4hle eine dunklere Farbe oder \u201eDunkle Schrift\u201c.</p>';
+    return '<p class="contrast ok" id="fcContrast">Kontrast '+String(r).replace('.',',')+':1 \u2013 gut lesbar.</p>';
+  }
+  function renderEditor(){
+    var c=curCard(), body=byId('fcEditBody'); if(!c){ body.innerHTML=''; return; }
+    var f=captureFocus();
+    body.innerHTML =
+      '<div class="fc-ed-grid">'+
+        '<fieldset><legend>Vorderseite</legend>'+edField('title','Titel',c.title)+edField('text','Text',c.text,true)+edMedia(c,false)+'</fieldset>'+
+        '<fieldset><legend>R\u00fcckseite (optional)</legend>'+edField('backTitle','Titel',c.backTitle)+edField('backText','Text',c.backText,true)+edMedia(c,true)+'</fieldset>'+
+      '</div>'+
+      '<div class="row">'+
+        '<div class="field" style="width:96px"><label class="label" for="fce-color">Farbe</label><input class="input" id="fce-color" type="color" value="'+fullHex(c.color)+'" style="padding:4px;cursor:pointer"></div>'+
+        '<div class="field grow"><label class="label" for="fce-tags">Tags</label><input class="input" id="fce-tags" type="text" value="'+esc(c.tags.map(function(t){ return '#'+t; }).join(', '))+'" aria-describedby="fce-tags-h"><span class="hint" id="fce-tags-h">Mit Komma trennen, z. B. #team, reflexion</span></div>'+
+      '</div>'+
+      contrastHint(c)+
+      '<div class="row">'+
+        '<button type="button" class="btn btn-ghost btn-sm" data-cact="up"'+(cIdx===0?' disabled':'')+'>\u2190 Nach vorne</button>'+
+        '<button type="button" class="btn btn-ghost btn-sm" data-cact="down"'+(cIdx===deck.items.length-1?' disabled':'')+'>Nach hinten \u2192</button>'+
+        '<button type="button" class="btn btn-ghost btn-sm" data-cact="dup">Duplizieren</button>'+
+        '<button type="button" class="btn btn-danger-ghost btn-sm" data-cact="del">'+I.trash+'Karte l\u00f6schen</button>'+
+      '</div>'+
+      '';
+    restoreFocus(f);
+  }
+
+  /* ---------- Navigation ---------- */
+  function cGo(n,focusCard){
+    if(!deck.items.length) return;
+    cIdx=Math.max(0,Math.min(deck.items.length-1,n)); cBack=false;
+    renderCard(); renderEditor();
+    cLive('Karte '+(cIdx+1)+' von '+deck.items.length);
+    if(focusCard) byId('fcCard').focus();
+  }
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function cFlip(){
+    var c=curCard(); if(!c || !hasBack(c)) return;
+    var el=byId('fcCard');
+    var swap=function(){ cBack=!cBack; renderCard(); el.classList.remove('turn'); cLive(cBack?'R\u00fcckseite':'Vorderseite'); };
+    if(reduceMotion) return swap();
+    el.classList.add('turn'); setTimeout(swap,160);
+  }
+  byId('fcPrev').addEventListener('click',function(){ cGo(cIdx-1); });
+  byId('fcNext').addEventListener('click',function(){ cGo(cIdx+1); });
+  byId('fcFlip').addEventListener('click',cFlip);
+  byId('fcRand').addEventListener('click',function(){
+    var n=deck.items.length; if(n<2) return;
+    var r; do{ r=Math.floor(Math.random()*n); }while(r===cIdx);
+    cGo(r,true);
+  });
+  byId('fcCard').addEventListener('click',function(e){ if(e.target.closest('audio,video')) return; cFlip(); });
+  byId('fcCard').addEventListener('keydown',function(e){
+    if(e.target!==byId('fcCard')) return;
+    if(e.key==='ArrowRight'){ e.preventDefault(); cGo(cIdx+1); }
+    else if(e.key==='ArrowLeft'){ e.preventDefault(); cGo(cIdx-1); }
+    else if(e.key===' '||e.key==='Enter'){ e.preventDefault(); cFlip(); }
+  });
+
+  /* ---------- Einstellungen ---------- */
+  $$('[data-cmode]').forEach(function(b){ b.addEventListener('click',function(){ deck.mode=b.getAttribute('data-cmode'); saveDeck(); renderDeck(); cLive(deck.mode==='dark'?'Dunkle Schrift aktiv':'Helle Schrift aktiv'); }); });
+  $$('[data-cview]').forEach(function(b){ b.addEventListener('click',function(){ cView=b.getAttribute('data-cview'); renderDeck(); }); });
+  byId('fcTitle').addEventListener('input',function(){ deck.title=this.value; saveDeck(); });
+  byId('fcNum').addEventListener('change',function(){ deck.numbered=this.checked; saveDeck(); renderDeck(); });
+  byId('fcInfo').addEventListener('change',function(){ deck.infoFirst=this.checked; saveDeck(); });
+  byId('fcBacks').addEventListener('change',function(){ deck.printBacks=this.checked; saveDeck(); });
+  byId('fcLayout').addEventListener('change',function(){ deck.layout=this.value; saveDeck(); });
+
+  /* ---------- Karten hinzuf\u00fcgen ---------- */
+  function askAddMode(n){
+    if(!deck.items.length) return Promise.resolve('append');
+    return ask('Karten hinzuf\u00fcgen', plural(n,'neue Karte','neue Karten')+'. Sollen sie an das bestehende Set angeh\u00e4ngt werden oder es ersetzen?',
+      [{label:'Abbrechen',value:null},{label:'Ersetzen',value:'replace'},{label:'Anh\u00e4ngen',value:'append',cls:'btn-primary'}]);
+  }
+  function addCards(list,mode){
+    var before=JSON.stringify(deck.items), beforeIdx=cIdx;
+    if(mode==='replace') deck.items=[];
+    var start=deck.items.length;
+    list.forEach(function(c,i){ if(!c.color) c.color=CPAL[(start+i)%CPAL.length]; });
+    deck.items=deck.items.concat(list);
+    cIdx=start; cBack=false; cView='card';
+    saveDeck(); renderDeck();
+    announce(plural(list.length,'Karte','Karten')+' '+(mode==='replace'?'erstellt':'hinzugef\u00fcgt')+'.', function(){ deck.items=JSON.parse(before); cIdx=beforeIdx; saveDeck(); renderDeck(); });
+  }
+  fcSec.addEventListener('submit',function(e){
+    var f=e.target, type=f.getAttribute('data-cform'); if(!type) return;
+    e.preventDefault();
+    var list=[];
+    if(type==='quick'){
+      var q=byId('fcQuick');
+      list=q.value.split(/\r?\n/).map(function(s){ return s.trim(); }).filter(Boolean).map(function(s,i){ return blankCard({text:s,color:CPAL[(deck.items.length+i)%CPAL.length]}); });
+      if(!list.length){ q.setAttribute('aria-invalid','true'); q.focus(); announce('Bitte mindestens eine Frage eingeben.'); return; }
+      q.removeAttribute('aria-invalid');
+      askAddMode(list.length).then(function(m){ if(m){ addCards(list,m); q.value=''; } });
+    }
+    if(type==='grow'){
+      var src=savedSources()[+byId('fcSrc').value], sel=byId('fcPhase').value, withAns=byId('fcWithAns').checked;
+      if(!src){ announce('Keine gespeicherten Inhalte gefunden.'); return; }
+      src.def.phases.forEach(function(p){
+        if(sel!=='all' && sel!==p.key) return;
+        var sec=src.data.sections[p.key]; if(!sec || !Array.isArray(sec.questions)) return;
+        sec.questions.forEach(function(q){
+          var help=Array.isArray(q.help)?q.help.map(clean):[], ans=clean(q.answer||'').trim(), back=[];
+          if(help.length) back.push(help.map(function(h){ return '\u2022 '+h; }).join('\n'));
+          if(withAns && ans) back.push('Antwort: '+ans);
+          list.push(blankCard({title:p.letter+' \u2013 '+p.name, text:clean(q.prompt||''), color:p.color, tags:[p.name],
+            backTitle: back.length ? (help.length?'Leitfragen':'Antwort') : '', backText: back.join('\n\n')}));
+        });
+      });
+      if(!list.length){ announce('In dieser Auswahl gibt es keine Fragen.'); return; }
+      askAddMode(list.length).then(function(m){ if(m) addCards(list,m); });
+    }
+    if(type==='single'){
+      var t=byId('fcSTitle'), x=byId('fcSText');
+      if(!t.value.trim() && !x.value.trim()){ x.setAttribute('aria-invalid','true'); x.focus(); announce('Bitte Titel oder Text eingeben.'); return; }
+      x.removeAttribute('aria-invalid');
+      addCards([blankCard({title:t.value.trim(),text:x.value.trim(),color:byId('fcSColor').value,tags:parseTags(byId('fcSTags').value)})],'append');
+      t.value=''; x.value=''; byId('fcSTags').value=''; t.focus();
+    }
+  });
+
+  /* ---------- \u00dcbersicht: \u00d6ffnen & Ziehen ---------- */
+  var grid=byId('fcGrid'), dragId=null;
+  grid.addEventListener('click',function(e){
+    var b=e.target.closest('[data-copen]'); if(!b) return;
+    cIdx=+b.getAttribute('data-copen'); cBack=false; cView='card'; renderDeck(); byId('fcCard').focus();
+  });
+  grid.addEventListener('dragstart',function(e){ var li=e.target.closest('li[data-cid]'); if(!li) return; dragId=li.getAttribute('data-cid'); li.classList.add('dragging'); e.dataTransfer.effectAllowed='move'; try{ e.dataTransfer.setData('text/plain',dragId); }catch(_){} });
+  grid.addEventListener('dragend',function(){ dragId=null; $$('.fc-grid li').forEach(function(li){ li.classList.remove('dragging','over'); }); });
+  grid.addEventListener('dragover',function(e){ if(!dragId) return; e.preventDefault(); $$('.fc-grid li.over').forEach(function(li){ li.classList.remove('over'); }); var li=e.target.closest('li[data-cid]'); if(li && li.getAttribute('data-cid')!==dragId) li.classList.add('over'); });
+  grid.addEventListener('drop',function(e){
+    e.preventDefault(); var li=e.target.closest('li[data-cid]'); if(!li || !dragId) return;
+    var ids=deck.items.map(function(c){ return c.id; }), from=ids.indexOf(dragId), to=ids.indexOf(li.getAttribute('data-cid'));
+    if(from<0||to<0||from===to) return;
+    var moved=deck.items.splice(from,1)[0]; deck.items.splice(to,0,moved);
+    cIdx=to; dragId=null; saveDeck(); renderDeck(); cLive('Karte an Position '+(to+1)+' verschoben.');
+  });
+
+  /* ---------- Editor ---------- */
+  var edBody=byId('fcEditBody');
+  function showSideFor(k){ var wantBack=/^back/.test(k); if(wantBack!==cBack && (!wantBack || hasBack(curCard()))) cBack=wantBack; }
+  edBody.addEventListener('input',function(e){
+    var c=curCard(); if(!c) return;
+    var k=e.target.getAttribute('data-ce');
+    if(k){ c[k]=e.target.value; showSideFor(k); renderCard(); scheduleGrid(); saveDeck(); return; }
+    if(e.target.id==='fce-color'){ c.color=e.target.value; renderCard(); scheduleGrid(); saveDeck(); var h=byId('fcContrast'); if(h) h.outerHTML=contrastHint(c); }
+  });
+  edBody.addEventListener('change',function(e){
+    var c=curCard(); if(!c) return;
+    if(e.target.id==='fce-tags'){ c.tags=parseTags(e.target.value); e.target.value=c.tags.map(function(t){ return '#'+t; }).join(', '); renderCard(); scheduleGrid(); saveDeck(); return; }
+    var k=e.target.getAttribute('data-curl'); if(!k) return;
+    var raw=e.target.value.trim(), v=safeUrl(raw);
+    if(raw && !v){ e.target.setAttribute('aria-invalid','true'); announce('Bitte eine vollst\u00e4ndige Adresse eingeben, die mit https:// beginnt.'); return; }
+    e.target.removeAttribute('aria-invalid');
+    if(!raw && /^data:/.test(c[k]||'')) return;
+    c[k]=v; showSideFor(k); saveDeck(); renderCard(); renderEditor(); renderCGrid();
+  });
+  edBody.addEventListener('click',function(e){
+    var b=e.target.closest('button'); if(!b) return;
+    var c=curCard(); if(!c) return;
+    if(b.hasAttribute('data-cpick')){ mediaTarget=b.getAttribute('data-cpick'); var inp=byId('fcMediaFile'); inp.accept=b.getAttribute('data-accept'); inp.click(); return; }
+    if(b.hasAttribute('data-cdel')){ var k=b.getAttribute('data-cdel'), old=c[k]; c[k]=''; saveDeck(); renderCard(); renderEditor(); renderCGrid();
+      announce('Medium entfernt.',function(){ c[k]=old; saveDeck(); renderCard(); renderEditor(); renderCGrid(); });
+      var pb=edBody.querySelector('[data-cpick="'+k+'"]'); if(pb) pb.focus(); return; }
+    var act=b.getAttribute('data-cact'); if(!act) return;
+    if(act==='up'||act==='down'){
+      var to=act==='up'?cIdx-1:cIdx+1; if(to<0||to>=deck.items.length) return;
+      deck.items.splice(to,0,deck.items.splice(cIdx,1)[0]); cIdx=to; saveDeck(); renderDeck();
+      cLive('Karte jetzt an Position '+(cIdx+1)+'.');
+      var nb=edBody.querySelector('[data-cact="'+act+'"]'); if(nb && !nb.disabled) nb.focus(); else byId('fcCard').focus();
+    }
+    if(act==='dup'){
+      var copy=JSON.parse(JSON.stringify(c)); copy.id='c_'+uid();
+      deck.items.splice(cIdx+1,0,copy); cIdx++; saveDeck(); renderDeck(); announce('Karte dupliziert.'); byId('fcCard').focus();
+    }
+    if(act==='del'){
+      var before=JSON.stringify(deck.items), bi=cIdx;
+      deck.items.splice(cIdx,1); cBack=false; saveDeck(); renderDeck();
+      announce('Karte gel\u00f6scht.',function(){ deck.items=JSON.parse(before); cIdx=bi; saveDeck(); renderDeck(); });
+      if(deck.items.length) byId('fcCard').focus(); else byId('fcQuick').focus();
+    }
+  });
+  function readFileAsDataUrl(file){ return new Promise(function(res,rej){ var fr=new FileReader(); fr.onload=function(){ res(fr.result); }; fr.onerror=rej; fr.readAsDataURL(file); }); }
+  byId('fcMediaFile').addEventListener('change',async function(){
+    var file=this.files && this.files[0]; this.value=''; var c=curCard(), k=mediaTarget;
+    if(!file || !c || !k) return;
+    var kind=/image/i.test(k)?'image':/video/i.test(k)?'video':'audio';
+    if(file.type.indexOf(kind+'/')!==0){ announce('Diese Datei passt nicht: Bitte ein '+(kind==='image'?'Bild':kind==='video'?'Video':'Audio')+' w\u00e4hlen.'); return; }
+    var limit=kind==='video'?25:kind==='audio'?15:50;
+    if(file.size>limit*1024*1024){ announce('Die Datei ist zu gro\u00df (max. '+limit+' MB). Tipp: Lade sie z. B. bei deinem Schul-Cloudspeicher hoch und f\u00fcge die Adresse ein.'); return; }
+    try{
+      c[k] = kind==='image' ? await compressImage(file,1400,0.85) : await readFileAsDataUrl(file);
+      showSideFor(k); saveDeck(); renderCard(); renderEditor(); renderCGrid();
+      announce((kind==='image'?'Bild':kind==='video'?'Video':'Audio')+' hinzugef\u00fcgt.');
+      var pb=edBody.querySelector('[data-cpick="'+k+'"]'); if(pb) pb.focus();
+    }catch(_){ announce('Die Datei konnte nicht gelesen werden.'); }
+  });
+
+  /* ---------- Alles l\u00f6schen ---------- */
+  byId('fcClear').addEventListener('click',function(){
+    ask('Alle Karten l\u00f6schen?','Alle '+plural(deck.items.length,'Karte','Karten')+' werden entfernt. Du kannst das direkt danach r\u00fcckg\u00e4ngig machen.',
+      [{label:'Abbrechen',value:false},{label:'Alle l\u00f6schen',value:true,cls:'btn-danger'}]).then(function(ok){
+      if(!ok) return;
+      var before=JSON.stringify(deck.items);
+      deck.items=[]; cIdx=0; saveDeck(); renderDeck(); byId('fcCreate').open=true;
+      announce('Alle Karten gel\u00f6scht.',function(){ deck.items=JSON.parse(before); saveDeck(); renderDeck(); });
+      byId('fcQuick').focus();
+    });
+  });
+
+  /* ---------- Import ---------- */
+  function loadScript(src,test){
+    return new Promise(function(res,rej){
+      if(test()) return res(test());
+      var s=document.createElement('script'); s.src=src; s.async=true;
+      s.onload=function(){ test()?res(test()):rej(new Error('lib')); }; s.onerror=rej; document.head.appendChild(s);
+    });
+  }
+  function loadXLSX(){ return loadScript('https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js',function(){ return window.XLSX; }); }
+  function normKey(s){ return String(s).toLowerCase().replace(/\u00fc/g,'ue').replace(/\u00e4/g,'ae').replace(/\u00f6/g,'oe').replace(/[\s_\-]+/g,''); }
+  function rowGet(r,names){
+    var keys=Object.keys(r);
+    for(var i=0;i<names.length;i++){ var nn=normKey(names[i]); for(var j=0;j<keys.length;j++) if(normKey(keys[j])===nn) return String(r[keys[j]]==null?'':r[keys[j]]).trim(); }
+    return '';
+  }
+  function parseCsvRows(text){
+    text=text.replace(/^\ufeff/,'');
+    var first=text.split(/\r?\n/)[0]||'', delim=(first.match(/;/g)||[]).length>=(first.match(/,/g)||[]).length?';':',';
+    var rows=[], row=[], cur='', q=false;
+    for(var i=0;i<text.length;i++){
+      var ch=text[i];
+      if(q){ if(ch==='"'){ if(text[i+1]==='"'){ cur+='"'; i++; } else q=false; } else cur+=ch; }
+      else if(ch==='"') q=true;
+      else if(ch===delim){ row.push(cur); cur=''; }
+      else if(ch==='\n'||ch==='\r'){ if(ch==='\r'&&text[i+1]==='\n') i++; row.push(cur); rows.push(row); row=[]; cur=''; }
+      else cur+=ch;
+    }
+    if(cur!==''||row.length){ row.push(cur); rows.push(row); }
+    rows=rows.filter(function(r){ return r.some(function(c){ return c.trim(); }); });
+    var head=rows.shift()||[];
+    return rows.map(function(r){ var o={}; head.forEach(function(h,i){ o[h.trim()]=r[i]||''; }); return o; });
+  }
+  function rowsToCards(rows){
+    return rows.map(function(r,i){
+      var c=normCard({
+        title:rowGet(r,['Titel','Title']), text:rowGet(r,['Kartentext','Text']),
+        color:rowGet(r,['Farbcode','Farbe','Color']), tags:rowGet(r,['Tags']),
+        image:rowGet(r,['Bild','Image']), audio:rowGet(r,['Audio','Audio URL']), video:rowGet(r,['Video']),
+        backTitle:rowGet(r,['Rueckseite Titel','Back Title']), backText:rowGet(r,['Rueckseite Text','Back Text']),
+        backImage:rowGet(r,['Rueckseite Bild','Back Image']), backAudio:rowGet(r,['Rueckseite Audio','Back Audio']), backVideo:rowGet(r,['Rueckseite Video','Back Video'])
+      }, deck.items.length+i);
+      c.id='c_'+uid(); return c;
+    }).filter(function(c){ return c.title||c.text||c.image||c.video||c.audio; });
+  }
+  function htmlToCards(text){
+    var doc=new DOMParser().parseFromString(text,'text/html'), data=null;
+    var el=doc.getElementById('cards-data');
+    if(el){ data=JSON.parse(el.textContent); }
+    else {
+      var m=text.match(/const payload = (\{[\s\S]*?\});\s*\n\s*const el\s*=/);
+      if(m) data=JSON.parse(m[1]);
+    }
+    if(!data || !Array.isArray(data.items)) throw new Error('Kein Kartenset gefunden');
+    if(data.title && !deck.title) deck.title=String(data.title);
+    if(data.mode==='dark'||data.mode==='light') deck.mode=data.mode;
+    return data.items.filter(function(it){ return !/^info_/.test(it.id||''); }).map(function(it,i){ var c=normCard(it,i); c.id='c_'+uid(); return c; }).filter(Boolean);
+  }
+  byId('fcImportBtn').addEventListener('click',function(){ byId('fcImportFile').click(); });
+  byId('fcImportFile').addEventListener('change',async function(){
+    var file=this.files && this.files[0]; this.value=''; if(!file) return;
+    var name=file.name.toLowerCase(), list=[];
+    try{
+      if(/\.html?$/.test(name)) list=htmlToCards(await file.text());
+      else if(/\.csv$/.test(name)) list=rowsToCards(parseCsvRows(await file.text()));
+      else {
+        var X=await loadXLSX(), wb=X.read(await file.arrayBuffer(),{type:'array'});
+        list=rowsToCards(X.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''}));
+      }
+    }catch(err){ announce('Import fehlgeschlagen. Bitte pr\u00fcfe die Datei (Excel, CSV oder HTML-Kartenset).'); return; }
+    if(!list.length){ announce('In der Datei wurden keine Karten gefunden.'); return; }
+    var m=await askAddMode(list.length); if(m) addCards(list,m);
+  });
+
+  /* ---------- Export: Karten f\u00fcr Ausgabe ---------- */
+  function exportItems(){
+    var arr=deck.items.slice();
+    if(deck.infoFirst) arr.unshift(blankCard({id:'info_'+uid(),title:deck.title||'Impulskarten',text:plural(deck.items.length,'Karte','Karten')+' \u00b7 erstellt am '+new Date().toLocaleDateString('de-DE'),color:'#0369a1'}));
+    return arr;
+  }
+  function fileBase(){ return slug(deck.title)||'impulskarten'; }
+
+  /* ---------- Drucken / PDF (Browser-Druck, ohne Zusatzbibliothek) ---------- */
+  function printBox(c,back,n,per){
+    var s=sideData(c,back), L=look(c.color,deck.mode);
+    var note=(s.video||s.audio)?'<p class="note">'+(s.video?'\u25b6 Video':'')+(s.video&&s.audio?' und ':'')+(s.audio?'\ud83d\udd0a Audio':'')+' auf der digitalen Karte</p>':'';
+    return '<div class="pc" style="'+lookCss(L)+'">'+
+      (deck.numbered?'<span class="n">'+n+'</span>':'')+(back?'<span class="s">R\u00fcckseite</span>':'')+
+      (s.image?'<div class="m"><img src="'+esc(s.image)+'" alt=""></div>':'')+
+      (s.title.trim()?'<p class="t">'+esc(s.title)+'</p>':'')+(s.text.trim()?'<p class="x">'+esc(s.text)+'</p>':'')+note+
+      (!back&&c.tags.length?'<ul class="tg">'+c.tags.map(function(t){ return '<li>#'+esc(t)+'</li>'; }).join('')+'</ul>':'')+'</div>';
+  }
+  byId('fcPrint').addEventListener('click',function(){
+    if(!deck.items.length) return;
+    var per=+deck.layout, items=exportItems(), boxes=[];
+    items.forEach(function(c,i){ boxes.push(printBox(c,false,i+1,per)); if(deck.printBacks && hasBack(c)) boxes.push(printBox(c,true,i+1,per)); });
+    var land=per===1, h=land?'186mm':'133mm', fs=per===1?'22pt':per===2?'16pt':'12pt', ts=per===1?'26pt':per===2?'19pt':'14pt', mh=per===1?'85mm':per===2?'55mm':'40mm';
+    var css='@page{size:A4 '+(land?'landscape':'portrait')+';margin:10mm}*{box-sizing:border-box}'+
+      'html,body{margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}'+
+      'body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif,"Apple Color Emoji","Segoe UI Emoji"}'+
+      '.g{display:grid;grid-template-columns:'+(per===4?'1fr 1fr':'1fr')+';gap:6mm}'+
+      '.pc{height:'+h+';border-radius:5mm;padding:10mm 8mm 7mm;position:relative;overflow:hidden;display:flex;flex-direction:column;gap:3mm;break-inside:avoid;page-break-inside:avoid;border:.3mm solid rgba(0,0,0,.15)}'+
+      '.n,.s{position:absolute;top:3mm;font-weight:800;font-size:9pt;background:var(--chip);padding:.6mm 3mm;border-radius:99px}.n{left:4mm}.s{right:4mm}'+
+      '.t{font-weight:800;font-size:'+ts+';margin:0;line-height:1.25}'+
+      '.x{font-weight:600;font-size:'+fs+';margin:0;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}'+
+      '.m{margin:0 auto;height:'+mh+';max-width:85%;display:flex;justify-content:center}.m img{max-width:100%;max-height:100%;object-fit:contain;border-radius:3mm}'+
+      '.tg{display:flex;gap:2mm;flex-wrap:wrap;margin:auto 0 0;padding:0;list-style:none}.tg li{background:var(--chip);padding:.5mm 2.5mm;border-radius:99px;font-size:9pt;font-weight:700}'+
+      '.note{font-size:9pt;font-style:italic;opacity:.85;margin:0}';
+    var html='<!doctype html><html lang="de"><head><meta charset="utf-8"><title>'+esc(deck.title||'Impulskarten')+'</title><style>'+css+'</style></head><body><div class="g">'+boxes.join('')+'</div></body></html>';
+    var fr=document.createElement('iframe');
+    fr.setAttribute('aria-hidden','true'); fr.setAttribute('tabindex','-1');
+    fr.style.cssText='position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0;pointer-events:none';
+    document.body.appendChild(fr);
+    fr.onload=function(){
+      setTimeout(function(){
+        try{ fr.contentWindow.focus(); fr.contentWindow.print(); }catch(_){ announce('Drucken ist hier leider nicht m\u00f6glich \u2013 nutze das HTML-Kartenset und drucke es von dort.'); }
+        setTimeout(function(){ fr.remove(); },60000);
+      },300);
+    };
+    fr.srcdoc=html;
+    announce('Druckansicht wird ge\u00f6ffnet. Zum Speichern als PDF \u201eAls PDF sichern\u201c w\u00e4hlen.');
+  });
+
+  /* ---------- Export: HTML-Kartenset ---------- */
+  function fcViewer(D){
+    var items=D.items, list=items.slice(), k=0, back=false, view='card';
+    function g(id){ return document.getElementById(id); }
+    var card=g('card'), live=g('live');
+    function say(m){ live.textContent=''; setTimeout(function(){ live.textContent=m; },40); }
+    function show(){
+      var empty=!list.length;
+      g('cardWrap').hidden=empty; g('nav').hidden=empty;
+      if(empty) return;
+      var c=list[k];
+      card.style.cssText=lookCss(look(c.color,D.mode));
+      card.innerHTML=cardInner(c,back,items.indexOf(c)+1,D.numbered);
+      card.setAttribute('aria-label','Karte '+(k+1)+' von '+list.length+(hasBack(c)?(back?', R\u00fcckseite':', Vorderseite'):''));
+      g('ind').textContent=(k+1)+' / '+list.length;
+      g('prev').disabled=k===0; g('next').disabled=k===list.length-1;
+      g('flip').disabled=!hasBack(c); g('flip').textContent=back?'Vorderseite zeigen':'R\u00fcckseite zeigen';
+      g('rnd').disabled=list.length<2;
+    }
+    function go(n,focus){ if(!list.length) return; k=Math.max(0,Math.min(list.length-1,n)); back=false; show(); say('Karte '+(k+1)+' von '+list.length); if(focus) card.focus(); }
+    function turn(){
+      if(!list.length || !hasBack(list[k])) return;
+      var sw=function(){ back=!back; show(); card.classList.remove('turn'); say(back?'R\u00fcckseite':'Vorderseite'); };
+      if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return sw();
+      card.classList.add('turn'); setTimeout(sw,160);
+    }
+    function renderGrid(){
+      g('grid').innerHTML=list.map(function(c,i){
+        return '<li><button type="button" class="fc-tile" data-i="'+i+'" style="'+lookCss(look(c.color,D.mode))+'">'+
+          (D.numbered?'<span class="fc-num" aria-hidden="true">'+(items.indexOf(c)+1)+'</span>':'')+
+          (c.image?'<span class="fc-thumb"><img src="'+esc(c.image)+'" alt=""></span>':'')+
+          (c.title?'<strong>'+esc(c.title)+'</strong>':'')+'<span class="fc-tt">'+esc(c.text)+'</span></button></li>';
+      }).join('');
+    }
+    function setView(v){ view=v; g('cardView').hidden=v!=='card'; g('gridView').hidden=v!=='grid'; g('vCard').setAttribute('aria-pressed',String(v==='card')); g('vGrid').setAttribute('aria-pressed',String(v==='grid')); }
+    function search(q){
+      var toks=String(q||'').toLowerCase().split(/\s+/).filter(Boolean);
+      list=items.filter(function(c){
+        return toks.every(function(t){
+          if(t.charAt(0)==='#') return (c.tags||[]).some(function(x){ return x.toLowerCase()===t.slice(1); });
+          return [c.title,c.text,c.backTitle,c.backText].concat(c.tags||[]).join(' ').toLowerCase().indexOf(t)>-1;
+        });
+      });
+      g('hint').textContent = toks.length ? list.length+' von '+items.length+' Karten gefunden' : items.length+' Karten';
+      renderGrid(); k=0; back=false; show();
+    }
+    g('sf').addEventListener('submit',function(e){ e.preventDefault(); search(g('q').value); });
+    g('all').addEventListener('click',function(){ g('q').value=''; search(''); });
+    g('rnd').addEventListener('click',function(){ if(list.length<2) return; var r; do{ r=Math.floor(Math.random()*list.length); }while(r===k); setView('card'); go(r,true); });
+    g('prev').addEventListener('click',function(){ go(k-1); });
+    g('next').addEventListener('click',function(){ go(k+1); });
+    g('flip').addEventListener('click',turn);
+    g('vCard').addEventListener('click',function(){ setView('card'); });
+    g('vGrid').addEventListener('click',function(){ setView('grid'); });
+    card.addEventListener('click',function(e){ if(e.target.closest('audio,video')) return; turn(); });
+    card.addEventListener('keydown',function(e){
+      if(e.target!==card) return;
+      if(e.key==='ArrowRight'){ e.preventDefault(); go(k+1); }
+      else if(e.key==='ArrowLeft'){ e.preventDefault(); go(k-1); }
+      else if(e.key===' '||e.key==='Enter'){ e.preventDefault(); turn(); }
+    });
+    g('grid').addEventListener('click',function(e){ var b=e.target.closest('[data-i]'); if(!b) return; setView('card'); go(+b.getAttribute('data-i'),true); });
+    search('');
+  }
+  byId('fcHtml').addEventListener('click',function(){
+    if(!deck.items.length) return;
+    var D={title:deck.title||'Impulskarten',mode:deck.mode,numbered:deck.numbered,items:exportItems()};
+    var json=JSON.stringify(D).replace(/</g,'\\u003c');
+    var fns=[esc,isHex,fullHex,rgbOf,tint,hexOf,lumOf,ratio,look,lookCss,hasBack,sideData,altFor,cardInner,fcViewer].map(function(f){ return f.toString(); }).join('\n');
+    var css='*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif,"Apple Color Emoji","Segoe UI Emoji";background:#f8fafc;color:#0f172a;line-height:1.5}'+
+      '.wrap{max-width:900px;margin:0 auto;padding:24px 16px 60px}'+
+      '.top{background:linear-gradient(135deg,#0c4a6e,#0369a1 60%,#0e7490);color:#fff;border-radius:18px;padding:22px 24px;margin-bottom:16px}.top h1{margin:0 0 4px;font-size:1.8rem;line-height:1.2}.top p{margin:0;opacity:.95}'+
+      '.tools{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;align-items:center;margin-bottom:8px}'+
+      '.search{display:flex;gap:8px;flex:1 1 280px}.search input{flex:1;min-width:0;min-height:44px;padding:9px 12px;border:1px solid #6b7789;border-radius:10px;font:inherit}'+
+      '.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}'+
+      '.btn{min-height:44px;padding:9px 16px;border-radius:10px;border:1px solid transparent;background:#0369a1;color:#fff;font:inherit;font-weight:700;cursor:pointer}'+
+      '.btn.ghost{background:#fff;color:#0f172a;border-color:#a3b0c2}.btn:disabled{opacity:.45;cursor:not-allowed}'+
+      '.seg{display:inline-flex;border:1px solid #a3b0c2;border-radius:10px;overflow:hidden}.seg button{border:0;background:#fff;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer;min-height:42px}.seg button+button{border-left:1px solid #a3b0c2}.seg button[aria-pressed=true]{background:#0369a1;color:#fff}'+
+      ':focus-visible{outline:3px solid #1d4ed8;outline-offset:2px}'+
+      '.hint{color:#475569;font-size:.92rem;margin:6px 0 14px}.c{text-align:center}'+
+      '.nav{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:14px}.ind{font-weight:800;min-width:72px;text-align:center}'+
+      '.grid{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}'+
+      '.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}[hidden]{display:none!important}'+
+      CARD_CSS+'@media print{.tools,.nav,.hint{display:none}}';
+    var html='<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(D.title)+'</title><style>'+css+'</style></head><body>'+
+      '<main class="wrap"><header class="top"><h1>'+esc(D.title)+'</h1><p>'+plural(D.items.length,'Karte','Karten')+' \u00b7 Impulskarten</p></header>'+
+      '<div class="tools"><form id="sf" class="search" role="search"><label for="q" class="sr">Karten durchsuchen</label><input id="q" type="search" placeholder="W\u00f6rter oder #tag suchen"><button class="btn">Suchen</button></form>'+
+      '<div class="row"><button type="button" class="btn ghost" id="all">Alle</button><button type="button" class="btn ghost" id="rnd">Zufallskarte</button>'+
+      '<div class="seg" role="group" aria-label="Ansicht"><button type="button" id="vCard" aria-pressed="true">Einzelkarte</button><button type="button" id="vGrid" aria-pressed="false">\u00dcbersicht</button></div></div></div>'+
+      '<p id="hint" class="hint" aria-live="polite"></p>'+
+      '<section id="cardView" aria-label="Einzelkarte"><div id="cardWrap"><div class="fc" id="card" tabindex="0" role="group" aria-roledescription="Karte"></div></div>'+
+      '<div class="nav" id="nav"><button type="button" class="btn ghost" id="prev"><span aria-hidden="true">\u2190</span> Zur\u00fcck</button><button type="button" class="btn" id="flip">Umdrehen</button><span id="ind" class="ind"></span><button type="button" class="btn ghost" id="next">Weiter <span aria-hidden="true">\u2192</span></button></div>'+
+      '<p class="hint c">Tastatur: Karte anw\u00e4hlen, mit \u2190 \u2192 bl\u00e4ttern, Leertaste dreht um.</p></section>'+
+      '<section id="gridView" aria-label="\u00dcbersicht" hidden><ol class="grid" id="grid"></ol></section><p class="sr" id="live" aria-live="polite"></p></main>'+
+      '<script type="application/json" id="cards-data">'+json+'<\/script>'+
+      '<script>'+fns+'\nfcViewer(JSON.parse(document.getElementById("cards-data").textContent));<\/script></body></html>';
+    download(fileBase()+'_karten.html',html,'text/html');
+    announce('HTML-Kartenset erstellt. Es funktioniert offline und l\u00e4sst sich weitergeben.');
+  });
+
+  /* ---------- Export: Excel ---------- */
+  var XLS_HEAD=['Nummer','Titel','Kartentext','Farbcode','Bild','Audio','Video','Tags','Rueckseite Titel','Rueckseite Text','Rueckseite Bild','Rueckseite Audio','Rueckseite Video'];
+  byId('fcXlsx').addEventListener('click',async function(){
+    if(!deck.items.length) return;
+    var skipped=0;
+    function cell(v){ v=v||''; if(v.length>32000){ skipped++; return ''; } return v; }
+    var rows=deck.items.map(function(c,i){
+      return [i+1,c.title,c.text,c.color.toUpperCase(),cell(c.image),cell(c.audio),cell(c.video),c.tags.join(', '),c.backTitle,c.backText,cell(c.backImage),cell(c.backAudio),cell(c.backVideo)];
+    });
+    var note = skipped ? ' Hinweis: '+plural(skipped,'hochgeladenes Medium ist','hochgeladene Medien sind')+' zu gro\u00df f\u00fcr Excel \u2013 nutze daf\u00fcr das HTML-Kartenset.' : '';
+    var btn=this; btn.disabled=true;
+    try{
+      var X=await loadXLSX(), ws=X.utils.aoa_to_sheet([XLS_HEAD].concat(rows));
+      ws['!cols']=[8,30,60,12,40,40,40,30,24,60,40,40,40].map(function(w){ return {wch:w}; });
+      var wb=X.utils.book_new(); X.utils.book_append_sheet(wb,ws,'Karten');
+      X.writeFile(wb,fileBase()+'_karten.xlsx');
+      announce('Excel-Datei erstellt.'+note);
+    }catch(_){
+      var csv=[XLS_HEAD].concat(rows).map(function(r){ return r.map(function(v){ return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'; }).join(';'); }).join('\r\n');
+      download(fileBase()+'_karten.csv',csv,'text/csv');
+      announce('Excel war nicht verf\u00fcgbar \u2013 stattdessen wurde eine CSV-Datei erstellt.'+note);
+    }finally{ btn.disabled=false; }
+  });
+
+  /* ---------- Quellen: GROW und Design Thinking auf diesem Ger\u00e4t ---------- */
+  var SRC_DEFS=[
+    {id:'grow',label:'GROW-Coach',prefix:'grow_v2_',phases:[
+      {key:'goal',letter:'G',name:'Goal',color:'#0369a1'},{key:'reality',letter:'R',name:'Reality',color:'#b45309'},
+      {key:'options',letter:'O',name:'Options',color:'#6d28d9'},{key:'way',letter:'W',name:'Will',color:'#047857'}]},
+    {id:'dt',label:'Design Thinking',prefix:'dt_v1_',phases:[
+      {key:'understand',letter:'1',name:'Verstehen',color:'#0369a1'},{key:'observe',letter:'2',name:'Beobachten',color:'#b45309'},
+      {key:'define',letter:'3',name:'Sichtweise definieren',color:'#be123c'},{key:'ideate',letter:'4',name:'Ideen finden',color:'#6d28d9'},
+      {key:'prototype',letter:'5',name:'Prototyp entwickeln',color:'#0f766e'},{key:'test',letter:'6',name:'Testen',color:'#047857'}]}
+  ];
+  var srcCache=null;
+  function savedSources(){
+    if(srcCache) return srcCache;
+    var out=[];
+    try{
+      for(var i=0;i<localStorage.length;i++){
+        var k=localStorage.key(i);
+        SRC_DEFS.forEach(function(def){
+          if(k.indexOf(def.prefix)!==0) return;
+          try{
+            var d=JSON.parse(localStorage.getItem(k)); if(!d || !d.sections) return;
+            var room=k.slice(def.prefix.length), n=0;
+            Object.keys(d.sections).forEach(function(s){ n+=((d.sections[s]||{}).questions||[]).length; });
+            out.push({def:def, data:d, label:def.label+(room==='local'?' \u2013 auf diesem Ger\u00e4t':' \u2013 Raum \u00b7\u00b7'+room.slice(-2))+(d.topic?' (\u201e'+clean(d.topic).slice(0,30)+'\u201c)':'')+' \u00b7 '+n+' Fragen'});
+          }catch(_){}
+        });
+      }
+    }catch(_){}
+    return (srcCache=out);
+  }
+  function fillPhases(){
+    var src=savedSources()[+byId('fcSrc').value];
+    byId('fcPhase').innerHTML='<option value="all">Alle Phasen</option>'+(src?src.def.phases.map(function(p){ return '<option value="'+p.key+'">'+esc(p.letter+' \u2013 '+p.name)+'</option>'; }).join(''):'');
+  }
+  function fillSources(pref){
+    var list=savedSources(), sel=byId('fcSrc');
+    sel.innerHTML=list.map(function(s,i){ return '<option value="'+i+'">'+esc(s.label)+'</option>'; }).join('');
+    var none=!list.length;
+    byId('fcSrcHint').hidden=!none;
+    ['fcSrc','fcPhase','fcWithAns'].forEach(function(id){ byId(id).disabled=none; });
+    sel.closest('form').querySelector('button[type="submit"]').disabled=none;
+    if(pref){ for(var i=0;i<list.length;i++) if(list[i].def.id===pref){ sel.value=String(i); break; } }
+    fillPhases();
+  }
+  byId('fcSrc').addEventListener('change',fillPhases);
+  byId('fcMethods').addEventListener('click',function(){
+    var cols={understand:['#0369a1','Verstehen'],observe:['#b45309','Beobachten'],define:['#be123c','Sichtweise'],ideate:['#6d28d9','Ideen finden'],prototype:['#0f766e','Prototyp'],test:['#047857','Testen']};
+    var list=METHODS.map(function(m){ var c=cols[m[0]]; return blankCard({title:m[1],text:m[2],color:c[0],tags:[c[1]],backTitle:'So geht\u2019s',backText:m[3]}); });
+    if(!deck.title) deck.title='Design-Thinking-Methoden';
+    askAddMode(list.length).then(function(mo){ if(mo) addCards(list,mo); });
+  });
+  window.addEventListener('focus',function(){ srcCache=null; var keep=byId('fcSrc').value; fillSources(); if(keep && byId('fcSrc').querySelector('option[value="'+keep+'"]')) { byId('fcSrc').value=keep; fillPhases(); } });
+
+  var qp=''; try{ qp=(new URLSearchParams(location.search)).get('quelle')||''; }catch(_){}
+  fillSources(qp);
+  loadDeck();
+  byId('fcCreate').open = !deck.items.length || /methoden/.test(location.hash) || !!qp;
+  if(/methoden/.test(location.hash)) setTimeout(function(){ byId('fcMethods').focus(); },50);
+  else if(qp && savedSources().length) setTimeout(function(){ byId('fcSrc').focus(); },50);
+  renderDeck();
+
+})();
+</script>
+</body>
+</html>

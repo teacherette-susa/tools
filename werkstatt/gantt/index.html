@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gantt-Planer – Methoden-Werkstatt</title>
+<style>body{margin:0;background:#f8fafc}.ws-main{padding:20px 16px 48px}
+.ws-nav{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.3;background:#fff;border-bottom:1px solid #e2e8f0;position:relative;z-index:50}
+.ws-nav *{box-sizing:border-box}
+.ws-in{max-width:1200px;margin:0 auto;padding:8px 16px;display:flex;align-items:center;gap:14px;overflow-x:auto;scrollbar-width:thin}
+.ws-brand{display:inline-flex;align-items:center;gap:9px;font-weight:800;color:#0f172a;text-decoration:none;white-space:nowrap;padding:4px 6px;border-radius:10px}
+.ws-logo{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,#0c4a6e,#0369a1 60%,#0e7490);color:#fff;display:grid;place-items:center}
+.ws-logo svg{width:18px;height:18px}
+.ws-links{list-style:none;margin:0 0 0 auto;padding:0;display:flex;align-items:center;gap:4px}
+.ws-links a{display:inline-flex;align-items:center;gap:5px;padding:8px 12px;min-height:40px;border-radius:10px;color:#334155;font-weight:700;text-decoration:none;white-space:nowrap}
+.ws-links a:hover{background:#f1f5f9;color:#0f172a}
+.ws-links a[aria-current="page"]{background:#0369a1;color:#fff}
+.ws-links a svg{width:14px;height:14px;opacity:.75}
+.ws-sep{width:1px;height:24px;background:#e2e8f0;margin:0 6px}
+.ws-label{font-size:12px;font-weight:800;color:#64748b;text-transform:uppercase;letter-spacing:.06em;padding:0 4px;white-space:nowrap}
+.ws-sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.ws-nav a:focus-visible{outline:3px solid #1d4ed8;outline-offset:2px}
+@media print{.ws-nav{display:none!important}}
+</style>
+</head>
+<body>
+<nav class="ws-nav" aria-label="Methoden-Werkstatt"><div class="ws-in"><a class="ws-brand" href="../"><span class="ws-logo"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>Methoden-Werkstatt</a><ul class="ws-links"><li><a href="../scrum/">Scrum</a></li><li><a href="../grow/">GROW</a></li><li><a href="../design-thinking/">Design Thinking</a></li><li><a href="../gantt/" aria-current="page">Gantt</a></li><li class="ws-sep" aria-hidden="true"></li><li class="ws-label" aria-hidden="true">Bausteine</li><li><a href="../kreativitaet/" target="_blank" rel="noopener">Kreativität<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg><span class="ws-sr"> (öffnet in neuem Tab)</span></a></li><li><a href="../retros/" target="_blank" rel="noopener">Retros<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg><span class="ws-sr"> (öffnet in neuem Tab)</span></a></li><li><a href="../impulskarten/" target="_blank" rel="noopener">Impulskarten<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg><span class="ws-sr"> (öffnet in neuem Tab)</span></a></li></ul></div></nav>
+<main class="ws-main">
+<div id="comp-gantt" lang="de">
+<style>
+#comp-gantt{
+  --gtt-ink:#1b2430; --gtt-muted:#5b6675; --gtt-line:#dfe5ec; --gtt-line-soft:#edf1f5;
+  --gtt-surface:#ffffff; --gtt-subtle:#f6f8fb; --gtt-weekend:#eef2f7;
+  --gtt-brand:#0369a1; --gtt-brand-2:#0e7490; --gtt-brand-soft:#e0f2fe;
+  --gtt-accent:#c2410c; --gtt-accent-soft:#fff4e8;
+  --gtt-ok:#15803d; --gtt-danger:#b91c1c; --gtt-danger-soft:#fdecec;
+  --gtt-focus:#1d4ed8;
+  --gtt-col:250px; --gtt-row:56px; --dw:34px;
+  --gtt-radius:14px;
+  --gtt-shadow:0 1px 2px rgba(16,24,40,.06),0 8px 24px rgba(16,24,40,.08);
+  color-scheme:light;
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  font-size:16px; line-height:1.5; color:var(--gtt-ink);
+  max-width:1120px; margin:0 auto; text-align:left;
+}
+#comp-gantt *,#comp-gantt *::before,#comp-gantt *::after{box-sizing:border-box}
+#comp-gantt button,#comp-gantt input,#comp-gantt select,#comp-gantt textarea{font:inherit;color:inherit;margin:0;letter-spacing:normal;text-transform:none}
+#comp-gantt h2,#comp-gantt h3,#comp-gantt p,#comp-gantt ul,#comp-gantt table{margin:0;padding:0}
+#comp-gantt svg{display:inline-block;vertical-align:middle}
+#comp-gantt .gtt-sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+#comp-gantt :focus-visible{outline:3px solid var(--gtt-focus);outline-offset:2px;border-radius:6px}
+
+/* Rahmen */
+#comp-gantt .gtt-shell{border-radius:18px;background:var(--gtt-surface);border:1px solid var(--gtt-line);border-radius:var(--gtt-radius);box-shadow:var(--gtt-shadow);overflow:hidden}
+#comp-gantt .gtt-header{background:linear-gradient(135deg,#0c4a6e,#0369a1 60%,#0e7490);color:#fff;padding:26px 28px}
+#comp-gantt .gtt-header h2{font-size:clamp(1.45rem,2.6vw,1.9rem);font-weight:800;line-height:1.2;color:#fff;border:0;background:none}
+#comp-gantt .gtt-header p{margin-top:6px;color:#fff;opacity:.95;max-width:60ch}
+#comp-gantt .gtt-content{padding:24px 28px 28px;display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+#comp-gantt .gtt-content>*{min-width:0}
+
+/* Info */
+#comp-gantt .gtt-info{display:grid;gap:10px}
+#comp-gantt details{border:1px solid var(--gtt-line);border-radius:12px;background:var(--gtt-subtle)}
+#comp-gantt summary{cursor:pointer;padding:12px 16px;font-weight:700;list-style:none;display:flex;align-items:center;gap:10px}
+#comp-gantt summary::-webkit-details-marker{display:none}
+#comp-gantt summary::before{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .15s}
+#comp-gantt details[open] summary::before{transform:rotate(45deg)}
+#comp-gantt .gtt-details-body{padding:0 16px 16px;display:grid;gap:10px}
+#comp-gantt .gtt-details-body ul{padding-left:1.2em}
+#comp-gantt .gtt-details-body li{margin:3px 0}
+#comp-gantt .gtt-deps-table{width:100%;border-collapse:collapse;background:#fff;border-radius:8px;overflow:hidden;font-size:.95rem}
+#comp-gantt .gtt-deps-table th,#comp-gantt .gtt-deps-table td{padding:8px 10px;border:1px solid var(--gtt-line);text-align:left;vertical-align:top}
+#comp-gantt .gtt-deps-table thead th{background:var(--gtt-brand-soft);color:var(--gtt-brand)}
+#comp-gantt abbr{text-decoration:none;font-weight:800}
+
+/* Formular */
+#comp-gantt .gtt-bs{border:1px solid var(--gtt-line);border-radius:12px;padding:14px 18px;background:#fff}
+#comp-gantt .gtt-bs h3{font-size:1.05rem;font-weight:800;margin-bottom:10px}
+#comp-gantt .gtt-bs-row{display:flex;flex-wrap:wrap;gap:8px}
+#comp-gantt .gtt-bs a{text-decoration:none}
+#comp-gantt .gtt-bs .gtt-hint{margin-top:8px}
+#comp-gantt .gtt-add{background:var(--gtt-accent-soft);border:1px solid #f6d6b8;border-left:5px solid var(--gtt-accent);border-radius:12px;padding:16px 18px}
+#comp-gantt .gtt-add h3{font-size:1.1rem;font-weight:800;margin-bottom:12px}
+#comp-gantt .gtt-add-grid{display:grid;grid-template-columns:minmax(180px,1fr) 160px 160px auto auto;gap:12px;align-items:end}
+#comp-gantt .gtt-field{display:grid;gap:4px}
+#comp-gantt .gtt-label{font-size:.88rem;font-weight:700;color:var(--gtt-ink)}
+#comp-gantt .gtt-hint{font-size:.82rem;color:var(--gtt-muted)}
+#comp-gantt .gtt-input{width:100%;min-height:44px;padding:9px 12px;border:1px solid #b9c3cf;border-radius:10px;background:#fff;color:var(--gtt-ink)}
+#comp-gantt .gtt-input:disabled{background:#eef1f4;color:#8a94a1;cursor:not-allowed}
+#comp-gantt .gtt-input[aria-invalid="true"]{border-color:var(--gtt-danger);box-shadow:0 0 0 1px var(--gtt-danger)}
+#comp-gantt textarea.gtt-input{min-height:84px;resize:vertical}
+#comp-gantt input[type="color"].gtt-input{padding:4px;height:44px;cursor:pointer}
+#comp-gantt .gtt-check{display:flex;align-items:center;gap:8px;min-height:44px;font-weight:700;cursor:pointer}
+#comp-gantt .gtt-check input{width:20px;height:20px;accent-color:var(--gtt-accent);cursor:pointer}
+
+/* Buttons */
+#comp-gantt .gtt-btn{appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:9px 16px;border-radius:10px;border:1px solid transparent;font-weight:700;cursor:pointer;line-height:1.2;text-decoration:none;white-space:nowrap;transition:background-color .15s,border-color .15s,transform .15s}
+#comp-gantt .gtt-btn:hover{transform:translateY(-1px)}
+#comp-gantt .gtt-btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+#comp-gantt .gtt-btn-primary{background:var(--gtt-brand);color:#fff}
+#comp-gantt .gtt-btn-primary:hover{background:#075985}
+#comp-gantt .gtt-btn-accent{background:var(--gtt-accent);color:#fff}
+#comp-gantt .gtt-btn-accent:hover{background:#9a3412}
+#comp-gantt .gtt-btn-ghost{background:#fff;color:var(--gtt-ink);border-color:#b9c3cf}
+#comp-gantt .gtt-btn-ghost:hover{background:var(--gtt-subtle);border-color:#8f9bab}
+#comp-gantt .gtt-btn-danger{background:#fff;color:var(--gtt-danger);border-color:#e9b4b4}
+#comp-gantt .gtt-btn-danger:hover{background:var(--gtt-danger-soft)}
+#comp-gantt .gtt-btn-danger-solid{background:var(--gtt-danger);color:#fff}
+#comp-gantt .gtt-btn-danger-solid:hover{background:#8f1515}
+#comp-gantt .gtt-btn svg{width:18px;height:18px;flex:0 0 auto}
+
+/* Toolbar */
+#comp-gantt .gtt-toolbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
+#comp-gantt .gtt-toolbar h3{font-size:1.2rem;font-weight:800}
+#comp-gantt .gtt-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#comp-gantt .gtt-seg{display:inline-flex;border:1px solid #b9c3cf;border-radius:10px;overflow:hidden;background:#fff}
+#comp-gantt .gtt-seg button{border:0;background:transparent;padding:9px 14px;min-height:42px;font-weight:700;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+#comp-gantt .gtt-seg button+button{border-left:1px solid #b9c3cf}
+#comp-gantt .gtt-seg button[aria-pressed="true"]{background:var(--gtt-brand);color:#fff}
+#comp-gantt .gtt-seg svg{width:16px;height:16px}
+#comp-gantt .gtt-zoom{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:.9rem}
+#comp-gantt .gtt-zoom select{min-height:42px;padding:6px 10px;border:1px solid #b9c3cf;border-radius:10px;background:#fff}
+#comp-gantt .gtt-actions{display:flex;flex-wrap:wrap;gap:8px}
+
+/* Kennzahlen */
+#comp-gantt .gtt-stats{display:flex;flex-wrap:wrap;gap:8px;list-style:none}
+#comp-gantt .gtt-stats li{background:var(--gtt-subtle);border:1px solid var(--gtt-line);border-radius:999px;padding:4px 12px;font-size:.88rem}
+#comp-gantt .gtt-stats strong{font-weight:800}
+#comp-gantt .gtt-stats .gtt-stat-warn{background:var(--gtt-danger-soft);border-color:#f0b9b9;color:var(--gtt-danger)}
+#comp-gantt .gtt-stats .gtt-stat-ok{background:#ecf8f0;border-color:#b9e2c6;color:var(--gtt-ok)}
+
+/* Diagramm */
+#comp-gantt .gtt-scroll{overflow:auto;max-height:min(72vh,680px);border:1px solid var(--gtt-line);border-radius:12px;background:#fff;overscroll-behavior:contain}
+#comp-gantt .gtt-chart{position:relative;min-width:100%}
+#comp-gantt .gtt-head{display:flex;position:sticky;top:0;z-index:6;background:#fff;border-bottom:2px solid var(--gtt-line)}
+#comp-gantt .gtt-corner{position:sticky;left:0;z-index:7;width:var(--gtt-col);flex:0 0 var(--gtt-col);background:var(--gtt-subtle);border-right:1px solid var(--gtt-line);padding:10px 14px;font-weight:800;display:flex;align-items:flex-end;font-size:.9rem;color:var(--gtt-muted)}
+#comp-gantt .gtt-cal{flex:0 0 auto}
+#comp-gantt .gtt-months,#comp-gantt .gtt-days{display:flex}
+#comp-gantt .gtt-month{flex:0 0 auto;height:28px;padding:4px 8px;font-size:.8rem;font-weight:800;color:var(--gtt-brand);border-left:1px solid var(--gtt-line);background:var(--gtt-brand-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#comp-gantt .gtt-day{flex:0 0 var(--dw);width:var(--dw);height:40px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:.72rem;line-height:1.15;color:var(--gtt-muted);border-left:1px solid var(--gtt-line-soft)}
+#comp-gantt .gtt-day b{font-size:.82rem;color:var(--gtt-ink)}
+#comp-gantt .gtt-day.is-we{background:var(--gtt-weekend)}
+#comp-gantt .gtt-day.is-today{background:var(--gtt-accent);color:#fff}
+#comp-gantt .gtt-day.is-today b{color:#fff}
+#comp-gantt .gtt-compact .gtt-day small{display:none}
+
+#comp-gantt .gtt-body{position:relative}
+#comp-gantt .gtt-overlay{position:absolute;top:0;bottom:0;left:var(--gtt-col);z-index:0;pointer-events:none;
+  background-image:repeating-linear-gradient(to right,transparent 0,transparent calc(var(--dw) - 1px),var(--gtt-line-soft) calc(var(--dw) - 1px),var(--gtt-line-soft) var(--dw))}
+#comp-gantt .gtt-we{position:absolute;top:0;bottom:0;width:var(--dw);background:var(--gtt-weekend);opacity:.75}
+#comp-gantt .gtt-today{position:absolute;top:0;bottom:0;width:2px;background:var(--gtt-accent)}
+#comp-gantt .gtt-rows{list-style:none;margin:0;padding:0}
+#comp-gantt .gtt-row{display:flex;height:var(--gtt-row);border-bottom:1px solid var(--gtt-line-soft)}
+#comp-gantt .gtt-row:last-child{border-bottom:0}
+#comp-gantt .gtt-cell{position:sticky;left:0;z-index:4;width:var(--gtt-col);flex:0 0 var(--gtt-col);background:#fff;border-right:1px solid var(--gtt-line);padding:6px 8px 6px 14px;display:flex;align-items:center;gap:6px}
+#comp-gantt .gtt-row:hover .gtt-cell{background:var(--gtt-subtle)}
+#comp-gantt .gtt-swatch{width:10px;height:10px;border-radius:3px;flex:0 0 auto}
+#comp-gantt .gtt-swatch.is-ms{transform:rotate(45deg);border-radius:1px}
+#comp-gantt .gtt-cell-main{min-width:0;flex:1 1 auto}
+#comp-gantt .gtt-name{display:block;max-width:100%;border:0;background:none;padding:0;font-weight:700;text-align:left;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--gtt-ink)}
+#comp-gantt .gtt-name:hover{text-decoration:underline;text-underline-offset:3px}
+#comp-gantt .gtt-meta{display:block;font-size:.76rem;color:var(--gtt-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#comp-gantt .gtt-warn{color:var(--gtt-danger);font-weight:800}
+#comp-gantt .gtt-icon-btn{flex:0 0 auto;width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;border:1px solid transparent;border-radius:8px;background:none;cursor:pointer;color:var(--gtt-muted)}
+#comp-gantt .gtt-icon-btn:hover{background:var(--gtt-danger-soft);color:var(--gtt-danger);border-color:#f0b9b9}
+#comp-gantt .gtt-icon-btn svg{width:18px;height:18px}
+#comp-gantt .gtt-track{position:relative;flex:0 0 auto}
+#comp-gantt .gtt-bar{position:absolute;top:11px;height:34px;z-index:1;border-radius:8px;padding:0 10px;display:flex;align-items:center;font-size:.8rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.15),inset 0 -2px 0 rgba(0,0,0,.12);transition:filter .15s,transform .15s}
+#comp-gantt .gtt-bar span{overflow:hidden;text-overflow:ellipsis}
+#comp-gantt .gtt-bar:hover{filter:brightness(1.08);transform:translateY(-1px)}
+#comp-gantt .gtt-bar.is-conflict{outline:2px dashed var(--gtt-danger);outline-offset:2px}
+#comp-gantt .gtt-ms{position:absolute;top:50%;z-index:1;width:20px;height:20px;transform:translate(-50%,-50%) rotate(45deg);border:2px solid #fff;border-radius:3px;box-shadow:0 1px 3px rgba(0,0,0,.3);cursor:pointer}
+#comp-gantt .gtt-ms.is-conflict{outline:2px dashed var(--gtt-danger);outline-offset:3px}
+#comp-gantt .gtt-ms-label{position:absolute;top:50%;transform:translateY(-50%);z-index:1;font-size:.78rem;font-weight:700;white-space:nowrap;color:var(--gtt-ink);pointer-events:none;background:rgba(255,255,255,.85);padding:1px 4px;border-radius:4px}
+#comp-gantt .gtt-links{position:absolute;top:0;left:var(--gtt-col);z-index:2;pointer-events:none;overflow:visible}
+
+#comp-gantt .gtt-empty{text-align:center;padding:48px 16px;color:var(--gtt-muted);display:grid;gap:10px;justify-items:center}
+#comp-gantt .gtt-empty svg{width:48px;height:48px;color:#9aa6b4}
+#comp-gantt .gtt-empty strong{color:var(--gtt-ink);font-size:1.05rem}
+
+#comp-gantt .gtt-legend{display:flex;flex-wrap:wrap;gap:16px;font-size:.84rem;color:var(--gtt-muted)}
+#comp-gantt .gtt-legend span{display:inline-flex;align-items:center;gap:6px}
+#comp-gantt .gtt-legend i{display:inline-block}
+
+/* Tabelle */
+#comp-gantt .gtt-table-wrap{overflow-x:auto;border:1px solid var(--gtt-line);border-radius:12px}
+#comp-gantt .gtt-table{width:100%;border-collapse:collapse;font-size:.92rem;background:#fff}
+#comp-gantt .gtt-table caption{text-align:left;padding:10px 12px;font-weight:700;color:var(--gtt-muted)}
+#comp-gantt .gtt-table th,#comp-gantt .gtt-table td{padding:9px 12px;border-top:1px solid var(--gtt-line);text-align:left;vertical-align:middle;white-space:nowrap}
+#comp-gantt .gtt-table thead th{background:var(--gtt-subtle);font-weight:800;border-top:0}
+#comp-gantt .gtt-table td.gtt-wrap{white-space:normal;min-width:180px}
+#comp-gantt .gtt-table .gtt-row-actions{display:flex;gap:6px}
+#comp-gantt .gtt-table .gtt-btn{min-height:36px;padding:6px 10px;font-size:.85rem}
+
+/* Status / Toast */
+#comp-gantt .gtt-status{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:2147483000;display:flex;align-items:center;gap:12px;max-width:calc(100vw - 32px);background:#1b2430;color:#fff;padding:12px 16px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.25);font-weight:600}
+#comp-gantt .gtt-status[hidden]{display:none}
+#comp-gantt .gtt-status button{border:1px solid rgba(255,255,255,.5);background:transparent;color:#fff;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer;min-height:36px}
+#comp-gantt .gtt-status button:hover{background:rgba(255,255,255,.12)}
+#comp-gantt .gtt-status :focus-visible{outline-color:#93c5fd}
+
+/* Dialoge */
+#comp-gantt dialog{border:0;padding:0;border-radius:16px;width:min(94vw,680px);max-height:92vh;box-shadow:0 24px 60px rgba(0,0,0,.3);color:var(--gtt-ink);background:#fff}
+#comp-gantt dialog::backdrop{background:rgba(15,23,42,.55)}
+#comp-gantt .gtt-dlg{display:flex;flex-direction:column;max-height:92vh}
+#comp-gantt .gtt-dlg-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 22px;border-bottom:1px solid var(--gtt-line)}
+#comp-gantt .gtt-dlg-head h3{font-size:1.15rem;font-weight:800}
+#comp-gantt .gtt-dlg-body{padding:18px 22px;overflow:auto;display:grid;gap:14px}
+#comp-gantt .gtt-dlg-foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;padding:14px 22px;border-top:1px solid var(--gtt-line);background:var(--gtt-subtle)}
+#comp-gantt .gtt-dlg-foot .gtt-spacer{flex:1 1 auto}
+#comp-gantt .gtt-close{width:40px;height:40px;border:0;background:none;border-radius:10px;cursor:pointer;color:var(--gtt-muted);display:inline-flex;align-items:center;justify-content:center}
+#comp-gantt .gtt-close:hover{background:var(--gtt-subtle);color:var(--gtt-ink)}
+#comp-gantt .gtt-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#comp-gantt .gtt-grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+#comp-gantt fieldset{border:1px solid var(--gtt-line);border-radius:12px;padding:12px 14px;margin:0;min-width:0}
+#comp-gantt legend{font-weight:800;padding:0 6px;font-size:.95rem}
+#comp-gantt .gtt-type{display:flex;gap:18px;flex-wrap:wrap}
+#comp-gantt .gtt-type label{display:flex;align-items:center;gap:8px;min-height:40px;cursor:pointer;font-weight:600}
+#comp-gantt .gtt-type input{width:18px;height:18px;accent-color:var(--gtt-brand)}
+#comp-gantt .gtt-preds{display:grid;gap:2px;max-height:170px;overflow:auto;padding:4px 2px}
+#comp-gantt .gtt-preds label{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:8px;cursor:pointer}
+#comp-gantt .gtt-preds label:hover{background:var(--gtt-subtle)}
+#comp-gantt .gtt-preds input{width:18px;height:18px;accent-color:var(--gtt-brand);flex:0 0 auto}
+#comp-gantt .gtt-preds code{font-size:.8rem;background:var(--gtt-subtle);border:1px solid var(--gtt-line);padding:0 5px;border-radius:5px;color:var(--gtt-muted)}
+#comp-gantt .gtt-error{background:var(--gtt-danger-soft);color:var(--gtt-danger);border:1px solid #f0b9b9;border-radius:10px;padding:10px 12px;font-weight:700}
+#comp-gantt .gtt-error:empty{display:none}
+#comp-gantt .gtt-confirm-text{white-space:pre-line}
+
+@media (max-width:860px){
+  #comp-gantt .gtt-add-grid{grid-template-columns:1fr 1fr}
+  #comp-gantt .gtt-add-grid .gtt-field-name{grid-column:1/-1}
+}
+@media (max-width:600px){
+  #comp-gantt{--gtt-col:170px}
+  #comp-gantt .gtt-header{padding:20px}
+  #comp-gantt .gtt-content{padding:18px 16px 20px}
+  #comp-gantt .gtt-add-grid,#comp-gantt .gtt-grid-2,#comp-gantt .gtt-grid-3{grid-template-columns:1fr}
+  #comp-gantt .gtt-dlg-foot .gtt-spacer{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  #comp-gantt *{transition:none!important;scroll-behavior:auto!important}
+  #comp-gantt .gtt-btn:hover,#comp-gantt .gtt-bar:hover{transform:none}
+}
+@media (forced-colors:active){
+  #comp-gantt .gtt-bar,#comp-gantt .gtt-ms{border:2px solid CanvasText;forced-color-adjust:none}
+  #comp-gantt .gtt-seg button[aria-pressed="true"]{outline:2px solid Highlight}
+}
+@media print{
+  #comp-gantt .gtt-add,#comp-gantt .gtt-actions,#comp-gantt .gtt-tools,#comp-gantt .gtt-icon-btn,#comp-gantt .gtt-info{display:none!important}
+  #comp-gantt .gtt-scroll{max-height:none;overflow:visible}
+  #comp-gantt .gtt-shell{box-shadow:none}
+}
+</style>
+
+<div class="gtt-shell">
+  <header class="gtt-header">
+    <h2>Gantt-Diagramm-Planer</h2>
+    <p>Plane Arbeitsschritte, Meilensteine und Abhängigkeiten übersichtlich auf einer Zeitachse.</p>
+  </header>
+
+  <div class="gtt-content">
+    <div class="gtt-info">
+      <details>
+        <summary>So funktioniert das Tool</summary>
+        <div class="gtt-details-body">
+          <ul>
+            <li>Lege <strong>Aufgaben</strong> (Balken) und <strong>Meilensteine</strong> (Raute) über das Formular an.</li>
+            <li>Klicke auf einen Namen oder Balken, um Farbe, Vorgänger, Abhängigkeitsart, Puffer und Notizen zu bearbeiten.</li>
+            <li>Verletzte Abhängigkeiten werden rot gestrichelt und mit „Konflikt“ markiert. Mit <strong>„Konflikte beheben“</strong> verschiebt das Tool die betroffenen Einträge automatisch nach hinten.</li>
+            <li>Deine Daten werden nur in deinem Browser gespeichert. Mit CSV kannst du sie sichern und wieder laden, mit ICS in deinen Kalender übernehmen.</li>
+            <li>Die <strong>Tabellenansicht</strong> zeigt alle Einträge als Liste – praktisch auf dem Handy und mit Screenreader.</li>
+          </ul>
+        </div>
+      </details>
+      <details>
+        <summary>Arten von Abhängigkeiten</summary>
+        <div class="gtt-details-body">
+          <table class="gtt-deps-table">
+            <caption class="gtt-sr">Übersicht der vier Abhängigkeitsarten</caption>
+            <thead>
+              <tr><th scope="col">Kürzel</th><th scope="col">Deutsch</th><th scope="col">Bedeutung</th><th scope="col">Beispiel</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row"><abbr title="Finish-to-Start">FS</abbr></th><td>Ende → Anfang</td><td>B beginnt, wenn A fertig ist</td><td>Wände bauen nach dem Fundament</td></tr>
+              <tr><th scope="row"><abbr title="Start-to-Start">SS</abbr></th><td>Anfang → Anfang</td><td>B beginnt, sobald A begonnen hat</td><td>Tapezieren beginnt nach dem Einkleistern</td></tr>
+              <tr><th scope="row"><abbr title="Finish-to-Finish">FF</abbr></th><td>Ende → Ende</td><td>B endet frühestens, wenn A endet</td><td>Dokumentation endet mit der Entwicklung</td></tr>
+              <tr><th scope="row"><abbr title="Start-to-Finish">SF</abbr></th><td>Anfang → Ende</td><td>B endet frühestens, wenn A beginnt</td><td>Nachtschicht endet, wenn die Frühschicht beginnt</td></tr>
+            </tbody>
+          </table>
+          <p><strong>Merkhilfe:</strong> FS ist die klassische Reihenfolge und mit Abstand am häufigsten. Der <strong>Puffer</strong> verschiebt die Bedingung um ganze Tage (positiv = Wartezeit, negativ = Überlappung).</p>
+        </div>
+      </details>
+    </div>
+
+    <section class="gtt-bs" aria-labelledby="gtt-bs-title">
+      <h3 id="gtt-bs-title">Bausteine</h3>
+      <div class="gtt-bs-row">
+        <a class="gtt-btn gtt-btn-ghost" href="../retros/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 14-5.3L20 9"/><path d="M20 4v5h-5"/><path d="M20 12a8 8 0 0 1-14 5.3L4 15"/><path d="M4 20v-5h5"/></svg> Retrospektiven<span class="gtt-sr"> (öffnet in neuem Tab)</span></a>
+        <a class="gtt-btn gtt-btn-ghost" href="../impulskarten/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="10" height="14" rx="2"/><path d="M9 4.5l9.5 2.5-3.2 12.1"/></svg> Impulskarten<span class="gtt-sr"> (öffnet in neuem Tab)</span></a>
+        <a class="gtt-btn gtt-btn-ghost" href="../kreativitaet/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.4 1.1 2.2h5c0-.8.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/></svg> Kreativitätstechniken<span class="gtt-sr"> (öffnet in neuem Tab)</span></a>
+      </div>
+      <p class="gtt-hint">Öffnen sich in einem neuen Tab – dein Zeitplan bleibt geöffnet.</p>
+    </section>
+
+    <form class="gtt-add" id="gtt-add-form" novalidate aria-labelledby="gtt-add-title">
+      <h3 id="gtt-add-title">Neuen Eintrag hinzufügen</h3>
+      <div class="gtt-add-grid">
+        <div class="gtt-field gtt-field-name">
+          <label class="gtt-label" for="gtt-name">Name</label>
+          <input id="gtt-name" class="gtt-input" type="text" autocomplete="off" required placeholder="z. B. Konzept schreiben">
+        </div>
+        <div class="gtt-field">
+          <label class="gtt-label" for="gtt-start" id="gtt-start-label">Start</label>
+          <input id="gtt-start" class="gtt-input" type="date" required>
+        </div>
+        <div class="gtt-field">
+          <label class="gtt-label" for="gtt-end">Ende</label>
+          <input id="gtt-end" class="gtt-input" type="date" required>
+        </div>
+        <label class="gtt-check" for="gtt-ms"><input id="gtt-ms" type="checkbox"> Meilenstein</label>
+        <button class="gtt-btn gtt-btn-accent" type="submit">
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          Hinzufügen
+        </button>
+      </div>
+      <p class="gtt-error" id="gtt-add-error" role="alert"></p>
+    </form>
+
+    <section aria-labelledby="gtt-overview-title" style="display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0">
+      <div class="gtt-toolbar">
+        <h3 id="gtt-overview-title" tabindex="-1">Projektübersicht</h3>
+        <div class="gtt-tools">
+          <div class="gtt-seg" role="group" aria-label="Ansicht">
+            <button type="button" id="gtt-view-chart" aria-pressed="true">
+              <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M4 6h9M8 12h10M6 18h7"/></svg>Diagramm</button>
+            <button type="button" id="gtt-view-table" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M3.5 14.5h17M9.5 9.5v10"/></svg>Tabelle</button>
+          </div>
+          <label class="gtt-zoom" for="gtt-zoom">Zoom
+            <select id="gtt-zoom">
+              <option value="22">Kompakt</option>
+              <option value="34" selected>Normal</option>
+              <option value="54">Breit</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <ul class="gtt-stats" id="gtt-stats" aria-label="Kennzahlen"></ul>
+
+      <div class="gtt-actions">
+        <button id="gtt-fix" class="gtt-btn gtt-btn-primary" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4V2M15 16v-2M8 9h2M20 9h2M17.8 11.8 19 13M15 9h.01M17.8 6.2 19 5M3 21l9-9M12.2 6.2 11 5"/></svg>
+          Konflikte beheben</button>
+        <button id="gtt-import" class="gtt-btn gtt-btn-ghost" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>
+          CSV importieren</button>
+        <button id="gtt-export-csv" class="gtt-btn gtt-btn-ghost" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>
+          CSV exportieren</button>
+        <button id="gtt-export-ics" class="gtt-btn gtt-btn-ghost" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
+          Kalender (ICS)</button>
+        <button id="gtt-clear" class="gtt-btn gtt-btn-danger" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>
+          Alles löschen</button>
+        <input id="gtt-file" type="file" accept=".csv,text/csv" hidden>
+      </div>
+
+      <div id="gtt-view"></div>
+    </section>
+  </div>
+</div>
+
+<div class="gtt-status" id="gtt-status" role="status" aria-live="polite" hidden>
+  <span id="gtt-status-text"></span>
+  <button type="button" id="gtt-undo" hidden>Rückgängig</button>
+</div>
+
+<!-- Bearbeiten -->
+<dialog id="gtt-edit" aria-labelledby="gtt-edit-title">
+  <form class="gtt-dlg" id="gtt-edit-form" novalidate>
+    <div class="gtt-dlg-head">
+      <h3 id="gtt-edit-title">Eintrag bearbeiten</h3>
+      <button type="button" class="gtt-close" data-close aria-label="Dialog schließen">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div class="gtt-dlg-body">
+      <p class="gtt-error" id="gtt-edit-error" role="alert"></p>
+      <fieldset>
+        <legend>Typ</legend>
+        <div class="gtt-type">
+          <label><input type="radio" name="gtt-type" value="Aufgabe" checked> Aufgabe</label>
+          <label><input type="radio" name="gtt-type" value="Meilenstein"> Meilenstein</label>
+        </div>
+      </fieldset>
+      <div class="gtt-grid-3">
+        <div class="gtt-field" style="grid-column:span 2">
+          <label class="gtt-label" for="gtt-m-name">Name</label>
+          <input id="gtt-m-name" class="gtt-input" type="text" required autocomplete="off">
+        </div>
+        <div class="gtt-field">
+          <label class="gtt-label" for="gtt-m-color">Farbe</label>
+          <input id="gtt-m-color" class="gtt-input" type="color" value="#2563eb">
+        </div>
+      </div>
+      <div class="gtt-grid-2">
+        <div class="gtt-field">
+          <label class="gtt-label" for="gtt-m-start" id="gtt-m-start-label">Start</label>
+          <input id="gtt-m-start" class="gtt-input" type="date" required>
+        </div>
+        <div class="gtt-field" id="gtt-m-end-wrap">
+          <label class="gtt-label" for="gtt-m-end">Ende</label>
+          <input id="gtt-m-end" class="gtt-input" type="date" required>
+        </div>
+      </div>
+      <fieldset>
+        <legend>Abhängigkeiten</legend>
+        <div style="display:grid;gap:12px">
+          <div>
+            <p class="gtt-label" id="gtt-preds-label">Vorgänger</p>
+            <div class="gtt-preds" id="gtt-m-preds" role="group" aria-labelledby="gtt-preds-label"></div>
+          </div>
+          <div class="gtt-grid-2">
+            <div class="gtt-field">
+              <label class="gtt-label" for="gtt-m-dep">Abhängigkeitsart</label>
+              <select id="gtt-m-dep" class="gtt-input">
+                <option value="FS">FS – Ende → Anfang</option>
+                <option value="SS">SS – Anfang → Anfang</option>
+                <option value="FF">FF – Ende → Ende</option>
+                <option value="SF">SF – Anfang → Ende</option>
+              </select>
+            </div>
+            <div class="gtt-field">
+              <label class="gtt-label" for="gtt-m-lag">Puffer in Tagen</label>
+              <input id="gtt-m-lag" class="gtt-input" type="number" step="1" value="0" aria-describedby="gtt-lag-hint">
+              <span class="gtt-hint" id="gtt-lag-hint">Negativ = Überlappung erlaubt</span>
+            </div>
+          </div>
+        </div>
+      </fieldset>
+      <div class="gtt-grid-2">
+        <div class="gtt-field">
+          <label class="gtt-label" for="gtt-m-resp">Verantwortlich</label>
+          <input id="gtt-m-resp" class="gtt-input" type="text" autocomplete="off">
+        </div>
+        <div class="gtt-field">
+          <span class="gtt-label">ID</span>
+          <output id="gtt-m-id" class="gtt-input" style="display:flex;align-items:center;background:var(--gtt-subtle)"></output>
+        </div>
+      </div>
+      <div class="gtt-field">
+        <label class="gtt-label" for="gtt-m-desc">Beschreibung</label>
+        <textarea id="gtt-m-desc" class="gtt-input" rows="3"></textarea>
+      </div>
+    </div>
+    <div class="gtt-dlg-foot">
+      <button type="button" class="gtt-btn gtt-btn-danger" id="gtt-m-delete">Löschen</button>
+      <span class="gtt-spacer"></span>
+      <button type="button" class="gtt-btn gtt-btn-ghost" data-close>Abbrechen</button>
+      <button type="submit" class="gtt-btn gtt-btn-primary">Speichern</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Rückfrage -->
+<dialog id="gtt-ask" aria-labelledby="gtt-ask-title" aria-describedby="gtt-ask-text">
+  <div class="gtt-dlg">
+    <div class="gtt-dlg-head"><h3 id="gtt-ask-title"></h3></div>
+    <div class="gtt-dlg-body"><p id="gtt-ask-text" class="gtt-confirm-text"></p></div>
+    <div class="gtt-dlg-foot" id="gtt-ask-buttons"></div>
+  </div>
+</dialog>
+
+<script>
+(function(){
+  'use strict';
+  var root = document.getElementById('comp-gantt');
+  if(!root || root.getAttribute('data-ready')) return;
+  root.setAttribute('data-ready','1');
+  var $ = function(s){ return root.querySelector(s); };
+
+  /* ---------- Konstanten ---------- */
+  var STORE = 'gtt-gantt-v2';
+  var PALETTE = ['#2563eb','#0f766e','#7c3aed','#db2777','#ea580c','#4f46e5','#65a30d','#0891b2'];
+  var MONTHS = ['Januar','Februar','M\u00e4rz','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+  var WD = ['So','Mo','Di','Mi','Do','Fr','Sa'];
+  var DEP_TEXT = {FS:'Ende \u2192 Anfang',SS:'Anfang \u2192 Anfang',FF:'Ende \u2192 Ende',SF:'Anfang \u2192 Ende'};
+  var ICON_TRASH = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>';
+
+  /* ---------- Datum (zeitzonensicher \u00fcber UTC-Tagesnummern) ---------- */
+  function pad(n){ return (n<10?'0':'')+n; }
+  function dn(s){ var p=String(s).split('-'); return Math.round(Date.UTC(+p[0],+p[1]-1,+p[2])/864e5); }
+  function ds(n){ var d=new Date(n*864e5); return d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate()); }
+  function validIso(s){ return typeof s==='string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && ds(dn(s))===s; }
+  function todayIso(){ var d=new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+  function weekday(n){ return new Date(n*864e5).getUTCDay(); }
+  function fmt(s,withYear){ var p=s.split('-'); return p[2]+'.'+p[1]+'.'+(withYear?p[0]:''); }
+  function spoken(s){ var d=new Date(dn(s)*864e5); return WD[d.getUTCDay()]+', '+d.getUTCDate()+'. '+MONTHS[d.getUTCMonth()]+' '+d.getUTCFullYear(); }
+
+  /* ---------- Hilfen ---------- */
+  function esc(v){ return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+  function isHex(h){ return /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(h||''); }
+  function fullHex(h){ h=h.replace('#',''); if(h.length===3) h=h.split('').map(function(c){return c+c;}).join(''); return '#'+h.toLowerCase(); }
+  function randomColor(){ return PALETTE[Math.floor(Math.random()*PALETTE.length)]; }
+  function textOn(hex){
+    var h=fullHex(hex).slice(1);
+    var c=[0,2,4].map(function(i){ var v=parseInt(h.substr(i,2),16)/255; return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4); });
+    var L=0.2126*c[0]+0.7152*c[1]+0.0722*c[2];
+    return (1.05/(L+0.05)) >= ((L+0.05)/0.05) ? '#ffffff' : '#111827';
+  }
+  function isMS(t){ return t.type==='Meilenstein'; }
+  function bounds(t){ var s=dn(t.startDate); return {s:s, e: isMS(t) ? s+1 : dn(t.endDate)+1}; }
+  function duration(t){ return isMS(t) ? 0 : dn(t.endDate)-dn(t.startDate)+1; }
+  function byId(id){ for(var i=0;i<tasks.length;i++) if(tasks[i].id===id) return tasks[i]; return null; }
+  function plural(n,one,many){ return n+' '+(n===1?one:many); }
+
+  /* ---------- Zustand ---------- */
+  var tasks = [], nextT = 1, nextM = 1, view = 'chart', dayW = 34, undoSnap = null, editingId = null, lastFocus = null;
+
+  function demo(){
+    return [
+      {id:'T-1',type:'Aufgabe',name:'Projektplanung',startDate:'2026-12-01',endDate:'2026-12-04',color:'#2563eb',responsible:'Max Mustermann',description:'Ziele, Umfang und Zeitplan festlegen',predecessors:[],depType:'FS',lag:0},
+      {id:'T-2',type:'Aufgabe',name:'Design-Phase',startDate:'2026-12-07',endDate:'2026-12-11',color:'#0f766e',responsible:'Anna Schmidt',description:'UI/UX und Prototyp',predecessors:['T-1'],depType:'FS',lag:0},
+      {id:'T-3',type:'Aufgabe',name:'Entwicklung',startDate:'2026-12-14',endDate:'2026-12-23',color:'#7c3aed',responsible:'Tom Weber',description:'Frontend und Backend',predecessors:['T-2'],depType:'FS',lag:2},
+      {id:'T-4',type:'Aufgabe',name:'Tests',startDate:'2026-12-16',endDate:'2026-12-23',color:'#db2777',responsible:'Lea Kr\u00fcger',description:'Laufende Qualit\u00e4tssicherung',predecessors:['T-3'],depType:'SS',lag:2},
+      {id:'M-1',type:'Meilenstein',name:'MVP fertig',startDate:'2026-12-23',endDate:'2026-12-23',color:'#ea580c',responsible:'Produktverantwortung',description:'Go/No-Go-Entscheidung',predecessors:['T-3','T-4'],depType:'FF',lag:0}
+    ];
+  }
+
+  function normalize(t){
+    if(!t || typeof t!=='object') return null;
+    var type = /meilen|milestone/i.test(t.type||'') ? 'Meilenstein' : 'Aufgabe';
+    var s = t.startDate || t.date, e = t.endDate || t.date || s;
+    if(!validIso(s)) return null;
+    if(type==='Meilenstein') e = s;
+    if(!validIso(e) || dn(e)<dn(s)) return null;
+    var dep = String(t.depType||'FS').toUpperCase();
+    return {
+      id: String(t.id||'').trim(), type:type, name: String(t.name||'').trim() || 'Ohne Namen',
+      startDate:s, endDate:e,
+      color: isHex(t.color) ? fullHex(t.color) : randomColor(),
+      responsible: String(t.responsible||'').trim(), description: String(t.description||'').trim(),
+      predecessors: Array.isArray(t.predecessors) ? t.predecessors.map(String) : [],
+      depType: DEP_TEXT[dep] ? dep : 'FS', lag: parseInt(t.lag,10)||0
+    };
+  }
+  function syncCounters(){
+    var maxT=0,maxM=0;
+    tasks.forEach(function(t){ var m=/^([TM])-(\d+)$/i.exec(t.id); if(!m) return; var n=+m[2]; if(m[1].toUpperCase()==='T') maxT=Math.max(maxT,n); else maxM=Math.max(maxM,n); });
+    nextT=maxT+1; nextM=maxM+1;
+  }
+  function genId(type){ var id; do { id = type==='Meilenstein' ? 'M-'+(nextM++) : 'T-'+(nextT++); } while(byId(id)); return id; }
+  function cleanRefs(){
+    var ids={}; tasks.forEach(function(t){ ids[t.id]=1; });
+    tasks.forEach(function(t){ t.predecessors = t.predecessors.filter(function(p,i,a){ return ids[p] && p!==t.id && a.indexOf(p)===i; }); });
+  }
+
+  function load(){
+    var data=null, prefs=null;
+    try{ data = JSON.parse(localStorage.getItem(STORE)||'null'); }catch(_){}
+    if(data && Array.isArray(data.tasks)){
+      tasks = data.tasks.map(normalize).filter(Boolean);
+      prefs = data.prefs || {};
+    } else {
+      tasks = demo();
+    }
+    tasks.forEach(function(t){ if(!t.id) t.id = genId(t.type); });
+    syncCounters(); cleanRefs();
+    if(prefs){
+      if(prefs.view==='table') view='table';
+      if([22,34,54].indexOf(prefs.dayW)>-1) dayW=prefs.dayW;
+    }
+  }
+  function persist(){
+    try{ localStorage.setItem(STORE, JSON.stringify({tasks:tasks, prefs:{view:view, dayW:dayW}})); }catch(_){}
+  }
+  function snapshot(){ return JSON.stringify(tasks); }
+
+  /* ---------- Abh\u00e4ngigkeiten ---------- */
+  function check(t,p){
+    var a=bounds(p), b=bounds(t), lag=t.lag||0;
+    switch(t.depType){
+      case 'SS': return b.s - (a.s+lag);
+      case 'FF': return b.e - (a.e+lag);
+      case 'SF': return b.e - (a.s+lag);
+      default:   return b.s - (a.e+lag);
+    }
+  }
+  function conflicts(){
+    var map={}, count=0;
+    tasks.forEach(function(t){
+      t.predecessors.forEach(function(pid){
+        var p=byId(pid); if(!p) return;
+        if(check(t,p)<0){ (map[t.id]=map[t.id]||{})[pid]=1; count++; }
+      });
+    });
+    return {map:map, count:count};
+  }
+  function reaches(fromId, targetId, seen){
+    if(fromId===targetId) return true;
+    seen = seen||{}; if(seen[fromId]) return false; seen[fromId]=1;
+    var t=byId(fromId); if(!t) return false;
+    return t.predecessors.some(function(p){ return reaches(p,targetId,seen); });
+  }
+  function fixConflicts(){
+    var moved={}, guard=tasks.length*tasks.length+10, changed=true;
+    while(changed && guard-- > 0){
+      changed=false;
+      sortTasks();
+      tasks.forEach(function(t){
+        t.predecessors.forEach(function(pid){
+          var p=byId(pid); if(!p) return;
+          var need = -check(t,p);
+          if(need>0){
+            t.startDate = ds(dn(t.startDate)+need);
+            t.endDate = ds(dn(t.endDate)+need);
+            moved[t.id]=1; changed=true;
+          }
+        });
+      });
+    }
+    return {moved:Object.keys(moved).length, ok:!changed};
+  }
+
+  /* ---------- Sortierung ---------- */
+  function sortTasks(){
+    tasks.sort(function(a,b){ return dn(a.startDate)-dn(b.startDate) || (isMS(a)-isMS(b)) || a.name.localeCompare(b.name,'de'); });
+  }
+
+  /* ---------- Rendern ---------- */
+  var viewEl = $('#gtt-view');
+
+  function render(){
+    sortTasks();
+    var c = conflicts();
+    renderStats(c);
+    $('#gtt-fix').disabled = c.count===0;
+    $('#gtt-view-chart').setAttribute('aria-pressed', String(view==='chart'));
+    $('#gtt-view-table').setAttribute('aria-pressed', String(view==='table'));
+    $('#gtt-zoom').value = String(dayW);
+    $('#gtt-zoom').disabled = view!=='chart';
+    if(!tasks.length){ renderEmpty(); }
+    else if(view==='table'){ renderTable(c); }
+    else { renderChart(c); }
+    persist();
+  }
+
+  function renderStats(c){
+    var nT=0,nM=0,min=Infinity,max=-Infinity;
+    tasks.forEach(function(t){ if(isMS(t)) nM++; else nT++; var b=bounds(t); min=Math.min(min,b.s); max=Math.max(max,b.e-1); });
+    var html = '<li><strong>'+plural(nT,'Aufgabe','Aufgaben')+'</strong></li><li><strong>'+plural(nM,'Meilenstein','Meilensteine')+'</strong></li>';
+    if(tasks.length){
+      html += '<li>Zeitraum: <strong>'+fmt(ds(min),true)+' \u2013 '+fmt(ds(max),true)+'</strong> ('+plural(max-min+1,'Tag','Tage')+')</li>';
+      html += c.count ? '<li class="gtt-stat-warn"><strong>'+plural(c.count,'Konflikt','Konflikte')+'</strong></li>' : '<li class="gtt-stat-ok">Keine Konflikte</li>';
+    }
+    $('#gtt-stats').innerHTML = html;
+  }
+
+  function renderEmpty(){
+    viewEl.innerHTML =
+      '<div class="gtt-scroll"><div class="gtt-empty">'+
+      '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M7 9h6M9 13h7M7 17h4"/></svg>'+
+      '<strong>Noch keine Eintr\u00e4ge</strong><span>F\u00fcge oben deinen ersten Eintrag hinzu oder lade das Beispielprojekt.</span>'+
+      '<button type="button" class="gtt-btn gtt-btn-ghost" id="gtt-demo">Beispielprojekt laden</button></div></div>';
+  }
+
+  function metaText(t){
+    var d = isMS(t) ? fmt(t.startDate,true) : fmt(t.startDate,false)+'\u2013'+fmt(t.endDate,true)+' \u00b7 '+plural(duration(t),'Tag','Tage');
+    return d + (t.responsible ? ' \u00b7 '+t.responsible : '');
+  }
+  function srText(t,cmap){
+    var s = isMS(t) ? 'Meilenstein am '+spoken(t.startDate) : 'Aufgabe von '+spoken(t.startDate)+' bis '+spoken(t.endDate)+', '+plural(duration(t),'Tag','Tage');
+    if(t.responsible) s += ', verantwortlich: '+t.responsible;
+    if(t.predecessors.length) s += ', Vorg\u00e4nger: '+t.predecessors.map(function(p){ var x=byId(p); return x?x.name:p; }).join(', ')+' ('+t.depType+')';
+    if(cmap[t.id]) s += '. Achtung: Abh\u00e4ngigkeit verletzt';
+    return s;
+  }
+
+  function renderChart(c){
+    var min=Infinity,max=-Infinity;
+    tasks.forEach(function(t){ var b=bounds(t); min=Math.min(min,b.s); max=Math.max(max,b.e); });
+    var start=min-3, end=max+3;
+    if(end-start<21) end=start+21;
+    var days=end-start, W=days*dayW, rowH=56, today=dn(todayIso());
+
+    // Kopfzeile: Monate
+    var months='', i=0;
+    while(i<days){
+      var d=new Date((start+i)*864e5), m=d.getUTCMonth(), y=d.getUTCFullYear(), j=i;
+      while(j<days && new Date((start+j)*864e5).getUTCMonth()===m) j++;
+      var w=(j-i)*dayW;
+      months += '<div class="gtt-month" style="width:'+w+'px">'+(w>=60?MONTHS[m]+' '+y:(w>=28?MONTHS[m].slice(0,3):''))+'</div>';
+      i=j;
+    }
+    // Kopfzeile: Tage
+    var dayCells='', we='';
+    for(i=0;i<days;i++){
+      var n=start+i, wd=weekday(n), cls='gtt-day'+((wd===0||wd===6)?' is-we':'')+(n===today?' is-today':'');
+      dayCells += '<div class="'+cls+'"><small>'+WD[wd]+'</small><b>'+new Date(n*864e5).getUTCDate()+'</b></div>';
+      if(wd===0||wd===6) we += '<div class="gtt-we" style="left:'+(i*dayW)+'px"></div>';
+    }
+    var todayLine = (today>=start && today<end) ? '<div class="gtt-today" style="left:'+((today-start)*dayW+dayW/2-1)+'px"></div>' : '';
+
+    // Zeilen
+    var rows='', idx={};
+    tasks.forEach(function(t,r){
+      idx[t.id]=r;
+      var b=bounds(t), bad=!!c.map[t.id], track;
+      if(isMS(t)){
+        var cx=(b.s-start)*dayW+dayW/2;
+        track = '<div class="gtt-ms'+(bad?' is-conflict':'')+'" data-edit="'+esc(t.id)+'" aria-hidden="true" title="'+esc(t.name+' \u2013 '+fmt(t.startDate,true))+'" style="left:'+cx+'px;background:'+t.color+'"></div>'+
+                '<div class="gtt-ms-label" aria-hidden="true" style="left:'+(cx+16)+'px">'+esc(t.name)+'</div>';
+      } else {
+        var left=(b.s-start)*dayW+2, width=(b.e-b.s)*dayW-4, fg=textOn(t.color);
+        var label = width>=70 ? esc(t.name) : (width>=26 ? duration(t)+'' : '');
+        track = '<div class="gtt-bar'+(bad?' is-conflict':'')+'" data-edit="'+esc(t.id)+'" aria-hidden="true" title="'+esc(t.name+': '+fmt(t.startDate,true)+' \u2013 '+fmt(t.endDate,true)+' ('+plural(duration(t),'Tag','Tage')+')')+'" style="left:'+left+'px;width:'+width+'px;background:'+t.color+';color:'+fg+'"><span>'+label+'</span></div>';
+      }
+      rows += '<li class="gtt-row">'+
+        '<div class="gtt-cell">'+
+          '<span class="gtt-swatch'+(isMS(t)?' is-ms':'')+'" style="background:'+t.color+'" aria-hidden="true"></span>'+
+          '<div class="gtt-cell-main">'+
+            '<button type="button" class="gtt-name" data-edit="'+esc(t.id)+'" aria-describedby="gtt-d-'+esc(t.id)+'">'+esc(t.name)+'</button>'+
+            '<span class="gtt-meta" aria-hidden="true">'+(bad?'<span class="gtt-warn">\u26a0 Konflikt \u00b7 </span>':'')+esc(metaText(t))+'</span>'+
+            '<span class="gtt-sr" id="gtt-d-'+esc(t.id)+'">'+esc(srText(t,c.map))+'. Zum Bearbeiten aktivieren.</span>'+
+          '</div>'+
+          '<button type="button" class="gtt-icon-btn" data-del="'+esc(t.id)+'" aria-label="'+esc(t.name)+' l\u00f6schen">'+ICON_TRASH+'</button>'+
+        '</div>'+
+        '<div class="gtt-track" style="width:'+W+'px">'+track+'</div>'+
+      '</li>';
+    });
+
+    // Pfeile
+    var paths='';
+    tasks.forEach(function(t){
+      t.predecessors.forEach(function(pid){
+        var p=byId(pid); if(!p || idx[pid]==null) return;
+        var pb=bounds(p), tb=bounds(t), dep=t.depType;
+        var fromStart = (dep==='SS'||dep==='SF'), toEnd = (dep==='FF'||dep==='SF');
+        var fy=idx[pid]*rowH+rowH/2, ty=idx[t.id]*rowH+rowH/2;
+        var fx, tx, out, inn;
+        if(isMS(p)){ var pcx=(pb.s-start)*dayW+dayW/2; fx = fromStart ? pcx-11 : pcx+11; }
+        else { fx = fromStart ? (pb.s-start)*dayW+2 : (pb.e-start)*dayW-2; }
+        if(isMS(t)){ var tcx=(tb.s-start)*dayW+dayW/2; tx = toEnd ? tcx+12 : tcx-12; }
+        else { tx = toEnd ? (tb.e-start)*dayW-2 : (tb.s-start)*dayW+2; }
+        out = fromStart ? fx-10 : fx+10;
+        inn = toEnd ? tx+10 : tx-10;
+        var midY = ty>fy ? ty-rowH/2 : ty+rowH/2;
+        var dpath = (fy===ty) ? 'M'+fx+' '+fy+' H'+tx :
+          'M'+fx+' '+fy+' H'+out+' V'+midY+' H'+inn+' V'+ty+' H'+tx;
+        var bad = c.map[t.id] && c.map[t.id][pid];
+        paths += '<path d="'+dpath+'" fill="none" stroke="'+(bad?'#b91c1c':'#64748b')+'" stroke-width="'+(bad?2.25:1.75)+'"'+(bad?' stroke-dasharray="5 4"':'')+' stroke-linejoin="round" marker-end="url(#gtt-arrow'+(bad?'-bad':'')+')"/>';
+      });
+    });
+    var H=tasks.length*rowH;
+    var svg = '<svg class="gtt-links" aria-hidden="true" focusable="false" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'">'+
+      '<defs><marker id="gtt-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#64748b"/></marker>'+
+      '<marker id="gtt-arrow-bad" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#b91c1c"/></marker></defs>'+paths+'</svg>';
+
+    var prevScroll = viewEl.querySelector('.gtt-scroll');
+    var sl = prevScroll ? prevScroll.scrollLeft : null, st = prevScroll ? prevScroll.scrollTop : 0;
+
+    viewEl.innerHTML =
+      '<div class="gtt-scroll" tabindex="0" role="region" aria-label="Gantt-Diagramm, horizontal scrollbar">'+
+      '<div class="gtt-chart'+(dayW<30?' gtt-compact':'')+'" style="--dw:'+dayW+'px;width:calc(var(--gtt-col) + '+W+'px)">'+
+        '<div class="gtt-head" aria-hidden="true"><div class="gtt-corner">Eintrag</div><div class="gtt-cal" style="width:'+W+'px"><div class="gtt-months">'+months+'</div><div class="gtt-days">'+dayCells+'</div></div></div>'+
+        '<div class="gtt-body"><div class="gtt-overlay" aria-hidden="true" style="width:'+W+'px">'+we+todayLine+'</div>'+
+        '<ul class="gtt-rows" aria-label="Eintr\u00e4ge im Zeitplan">'+rows+'</ul>'+svg+'</div>'+
+      '</div></div>'+
+      '<div class="gtt-legend" aria-hidden="true" style="margin-top:10px">'+
+        '<span><i style="width:22px;height:10px;border-radius:3px;background:#2563eb"></i>Aufgabe</span>'+
+        '<span><i style="width:10px;height:10px;transform:rotate(45deg);background:#ea580c"></i>Meilenstein</span>'+
+        '<span><i style="width:2px;height:14px;background:#c2410c"></i>Heute</span>'+
+        '<span><i style="width:22px;border-top:2px solid #64748b"></i>Abh\u00e4ngigkeit</span>'+
+        '<span><i style="width:22px;border-top:2px dashed #b91c1c"></i>Konflikt</span>'+
+      '</div>';
+
+    var sc = viewEl.querySelector('.gtt-scroll');
+    if(sl!==null){ sc.scrollLeft=sl; sc.scrollTop=st; }
+    else if(today>=start && today<end){ sc.scrollLeft = Math.max(0,(today-start-3)*dayW); }
+  }
+
+  function renderTable(c){
+    var rows = tasks.map(function(t){
+      var bad=!!c.map[t.id];
+      var preds = t.predecessors.map(function(p){ var x=byId(p); return esc(x?x.name:p); }).join(', ');
+      return '<tr>'+
+        '<th scope="row"><span class="gtt-swatch'+(isMS(t)?' is-ms':'')+'" style="display:inline-block;margin-right:8px;background:'+t.color+'" aria-hidden="true"></span>'+esc(t.name)+'</th>'+
+        '<td>'+(isMS(t)?'Meilenstein':'Aufgabe')+'</td>'+
+        '<td><time datetime="'+t.startDate+'">'+fmt(t.startDate,true)+'</time></td>'+
+        '<td>'+(isMS(t)?'\u2013':'<time datetime="'+t.endDate+'">'+fmt(t.endDate,true)+'</time>')+'</td>'+
+        '<td>'+(isMS(t)?'\u2013':plural(duration(t),'Tag','Tage'))+'</td>'+
+        '<td>'+esc(t.responsible||'\u2013')+'</td>'+
+        '<td class="gtt-wrap">'+(preds ? preds+' <span class="gtt-hint" style="white-space:nowrap">('+t.depType+(t.lag?', '+(t.lag>0?'+':'')+plural(t.lag,'Tag','Tage'):'')+')</span>' : '\u2013')+'</td>'+
+        '<td>'+(bad?'<span class="gtt-warn">\u26a0 Konflikt</span>':'OK')+'</td>'+
+        '<td><div class="gtt-row-actions">'+
+          '<button type="button" class="gtt-btn gtt-btn-ghost" data-edit="'+esc(t.id)+'">Bearbeiten<span class="gtt-sr">: '+esc(t.name)+'</span></button>'+
+          '<button type="button" class="gtt-btn gtt-btn-danger" data-del="'+esc(t.id)+'">L\u00f6schen<span class="gtt-sr">: '+esc(t.name)+'</span></button>'+
+        '</div></td></tr>';
+    }).join('');
+    viewEl.innerHTML = '<div class="gtt-table-wrap" tabindex="0" role="region" aria-label="Tabelle aller Eintr\u00e4ge, scrollbar"><table class="gtt-table">'+
+      '<caption>'+plural(tasks.length,'Eintrag','Eintr\u00e4ge')+', sortiert nach Startdatum</caption>'+
+      '<thead><tr><th scope="col">Name</th><th scope="col">Typ</th><th scope="col">Start</th><th scope="col">Ende</th><th scope="col">Dauer</th><th scope="col">Verantwortlich</th><th scope="col">Vorg\u00e4nger</th><th scope="col">Status</th><th scope="col"><span class="gtt-sr">Aktionen</span></th></tr></thead>'+
+      '<tbody>'+rows+'</tbody></table></div>';
+  }
+
+  /* ---------- Statusmeldung ---------- */
+  var statusTimer=null;
+  function announce(msg, canUndo){
+    var box=$('#gtt-status'), txt=$('#gtt-status-text'), undo=$('#gtt-undo');
+    clearTimeout(statusTimer);
+    txt.textContent='';
+    box.hidden=false;
+    undo.hidden=!canUndo;
+    setTimeout(function(){ txt.textContent=msg; }, 30);
+    statusTimer=setTimeout(function(){ box.hidden=true; if(!canUndo) return; undoSnap=null; }, canUndo?9000:4500);
+  }
+  $('#gtt-undo').addEventListener('click', function(){
+    if(!undoSnap) return;
+    tasks = JSON.parse(undoSnap); undoSnap=null; syncCounters(); render();
+    announce('Wiederhergestellt.', false);
+    $('#gtt-overview-title').focus();
+  });
+
+  /* ---------- R\u00fcckfrage-Dialog ---------- */
+  var askDlg=$('#gtt-ask');
+  function ask(title, text, buttons){
+    return new Promise(function(resolve){
+      $('#gtt-ask-title').textContent=title;
+      $('#gtt-ask-text').textContent=text;
+      var wrap=$('#gtt-ask-buttons'); wrap.innerHTML='';
+      var result=null;
+      buttons.forEach(function(b){
+        var el=document.createElement('button');
+        el.type='button'; el.className='gtt-btn '+(b.cls||'gtt-btn-ghost'); el.textContent=b.label;
+        el.addEventListener('click', function(){ result=b.value; askDlg.close(); });
+        wrap.appendChild(el);
+      });
+      var prev=document.activeElement;
+      askDlg.addEventListener('close', function onClose(){
+        askDlg.removeEventListener('close', onClose);
+        if(prev && prev.focus && document.contains(prev)) prev.focus();
+        resolve(result);
+      });
+      askDlg.showModal();
+      var def=wrap.querySelector('.gtt-btn-ghost')||wrap.firstChild; if(def) def.focus();
+    });
+  }
+
+  /* ---------- Hinzuf\u00fcgen ---------- */
+  var f = {name:$('#gtt-name'), start:$('#gtt-start'), end:$('#gtt-end'), ms:$('#gtt-ms'), err:$('#gtt-add-error')};
+  function setDefaults(){
+    var t=todayIso();
+    if(!f.start.value) f.start.value=t;
+    if(!f.end.value && !f.ms.checked) f.end.value=ds(dn(t)+4);
+  }
+  function markInvalid(list, errEl, msg){
+    list.forEach(function(el){ el.setAttribute('aria-invalid','true'); el.setAttribute('aria-describedby', errEl.id); });
+    errEl.textContent=msg;
+    if(list[0]) list[0].focus();
+  }
+  function clearInvalid(form, errEl){
+    form.querySelectorAll('[aria-invalid]').forEach(function(el){ el.removeAttribute('aria-invalid'); if(el.getAttribute('aria-describedby')===errEl.id) el.removeAttribute('aria-describedby'); });
+    errEl.textContent='';
+  }
+  f.ms.addEventListener('change', function(){
+    f.end.disabled=f.ms.checked;
+    $('#gtt-start-label').textContent = f.ms.checked ? 'Datum' : 'Start';
+    if(f.ms.checked) f.end.value=''; else setDefaults();
+  });
+  $('#gtt-add-form').addEventListener('submit', function(e){
+    e.preventDefault();
+    var form=e.currentTarget; clearInvalid(form,f.err);
+    var name=f.name.value.trim(), s=f.start.value, en=f.end.value, ms=f.ms.checked;
+    if(!name) return markInvalid([f.name], f.err, 'Bitte gib einen Namen ein.');
+    if(!validIso(s)) return markInvalid([f.start], f.err, 'Bitte w\u00e4hle ein g\u00fcltiges '+(ms?'Datum':'Startdatum')+'.');
+    if(!ms && !validIso(en)) return markInvalid([f.end], f.err, 'Bitte w\u00e4hle ein g\u00fcltiges Enddatum.');
+    if(!ms && dn(en)<dn(s)) return markInvalid([f.end], f.err, 'Das Ende darf nicht vor dem Start liegen.');
+    var type = ms?'Meilenstein':'Aufgabe';
+    var t = {id:genId(type), type:type, name:name, startDate:s, endDate: ms?s:en, color:randomColor(), responsible:'', description:'', predecessors:[], depType:'FS', lag:0};
+    tasks.push(t);
+    f.name.value=''; f.ms.checked=false; f.end.disabled=false; $('#gtt-start-label').textContent='Start';
+    f.start.value=''; f.end.value=''; setDefaults();
+    render();
+    announce('\u201e'+name+'\u201c wurde hinzugef\u00fcgt.', false);
+    f.name.focus();
+  });
+
+  /* ---------- Bearbeiten ---------- */
+  var dlg=$('#gtt-edit');
+  var m = {name:$('#gtt-m-name'), color:$('#gtt-m-color'), start:$('#gtt-m-start'), end:$('#gtt-m-end'), endWrap:$('#gtt-m-end-wrap'),
+           preds:$('#gtt-m-preds'), dep:$('#gtt-m-dep'), lag:$('#gtt-m-lag'), resp:$('#gtt-m-resp'), desc:$('#gtt-m-desc'), id:$('#gtt-m-id'), err:$('#gtt-edit-error')};
+  function editType(){ var r=dlg.querySelector('input[name="gtt-type"]:checked'); return r?r.value:'Aufgabe'; }
+  function syncTypeUI(){
+    var ms = editType()==='Meilenstein';
+    m.endWrap.hidden = ms;
+    $('#gtt-m-start-label').textContent = ms ? 'Datum' : 'Start';
+  }
+  dlg.querySelectorAll('input[name="gtt-type"]').forEach(function(r){ r.addEventListener('change', syncTypeUI); });
+
+  function openEdit(id){
+    var t=byId(id); if(!t) return;
+    editingId=id; lastFocus=document.activeElement;
+    clearInvalid($('#gtt-edit-form'), m.err);
+    $('#gtt-edit-title').textContent = '\u201e'+t.name+'\u201c bearbeiten';
+    dlg.querySelector('input[name="gtt-type"][value="'+t.type+'"]').checked=true;
+    m.name.value=t.name; m.color.value=fullHex(t.color);
+    m.start.value=t.startDate; m.end.value=t.endDate;
+    m.dep.value=t.depType; m.lag.value=t.lag||0;
+    m.resp.value=t.responsible; m.desc.value=t.description; m.id.textContent=t.id;
+    var others = tasks.filter(function(x){ return x.id!==id; });
+    m.preds.innerHTML = others.length ? others.map(function(x){
+      return '<label><input type="checkbox" value="'+esc(x.id)+'"'+(t.predecessors.indexOf(x.id)>-1?' checked':'')+'> <span>'+esc(x.name)+'</span> <code>'+esc(x.id)+'</code></label>';
+    }).join('') : '<p class="gtt-hint">Es gibt noch keine anderen Eintr\u00e4ge.</p>';
+    syncTypeUI();
+    dlg.showModal();
+    m.name.focus();
+  }
+  function closeEdit(){ if(dlg.open) dlg.close(); }
+  dlg.addEventListener('close', function(){
+    editingId=null;
+    if(lastFocus && document.contains(lastFocus)) lastFocus.focus();
+    else $('#gtt-overview-title').focus();
+  });
+  dlg.querySelectorAll('[data-close]').forEach(function(b){ b.addEventListener('click', closeEdit); });
+  dlg.addEventListener('click', function(e){ if(e.target===dlg) closeEdit(); });
+
+  $('#gtt-edit-form').addEventListener('submit', function(e){
+    e.preventDefault();
+    var t=byId(editingId); if(!t) return closeEdit();
+    var form=e.currentTarget; clearInvalid(form, m.err);
+    var type=editType(), ms=type==='Meilenstein';
+    var name=m.name.value.trim(), s=m.start.value, en=ms?s:m.end.value;
+    if(!name) return markInvalid([m.name], m.err, 'Bitte gib einen Namen ein.');
+    if(!validIso(s)) return markInvalid([m.start], m.err, 'Bitte w\u00e4hle ein g\u00fcltiges Datum.');
+    if(!ms && !validIso(en)) return markInvalid([m.end], m.err, 'Bitte w\u00e4hle ein g\u00fcltiges Enddatum.');
+    if(!ms && dn(en)<dn(s)) return markInvalid([m.end], m.err, 'Das Ende darf nicht vor dem Start liegen.');
+    var preds=[].slice.call(m.preds.querySelectorAll('input:checked')).map(function(i){ return i.value; });
+    var loop=preds.filter(function(p){ return reaches(p, t.id); });
+    if(loop.length){
+      var names=loop.map(function(p){ return byId(p).name; }).join(', ');
+      return markInvalid([m.preds.querySelector('input[value="'+loop[0]+'"]')], m.err, 'Zirkul\u00e4re Abh\u00e4ngigkeit: \u201e'+names+'\u201c h\u00e4ngt bereits von diesem Eintrag ab.');
+    }
+    var lag=parseInt(m.lag.value,10); if(isNaN(lag)) lag=0;
+    t.type=type; t.name=name; t.startDate=s; t.endDate=en;
+    t.color = isHex(m.color.value) ? fullHex(m.color.value) : t.color;
+    t.predecessors=preds; t.depType=m.dep.value; t.lag=lag;
+    t.responsible=m.resp.value.trim(); t.description=m.desc.value.trim();
+    closeEdit(); render();
+    announce('\u00c4nderungen an \u201e'+name+'\u201c gespeichert.', false);
+  });
+  $('#gtt-m-delete').addEventListener('click', function(){
+    var id=editingId; lastFocus=null; closeEdit(); removeTask(id);
+  });
+
+  /* ---------- L\u00f6schen ---------- */
+  function removeTask(id){
+    var t=byId(id); if(!t) return;
+    undoSnap=snapshot();
+    tasks=tasks.filter(function(x){ return x.id!==id; });
+    cleanRefs(); render();
+    announce('\u201e'+t.name+'\u201c wurde gel\u00f6scht.', true);
+    $('#gtt-overview-title').focus();
+  }
+
+  /* ---------- Delegierte Klicks ---------- */
+  root.addEventListener('click', function(e){
+    var del=e.target.closest('[data-del]');
+    if(del){ removeTask(del.getAttribute('data-del')); return; }
+    var ed=e.target.closest('[data-edit]');
+    if(ed){ openEdit(ed.getAttribute('data-edit')); return; }
+    if(e.target.closest('#gtt-demo')){ tasks=demo(); syncCounters(); render(); announce('Beispielprojekt geladen.', false); }
+  });
+
+  /* ---------- Ansicht & Zoom ---------- */
+  $('#gtt-view-chart').addEventListener('click', function(){ view='chart'; render(); });
+  $('#gtt-view-table').addEventListener('click', function(){ view='table'; render(); });
+  $('#gtt-zoom').addEventListener('change', function(e){ dayW=parseInt(e.target.value,10)||34; var sc=viewEl.querySelector('.gtt-scroll'); if(sc) sc.remove(); render(); });
+
+  /* ---------- Konflikte beheben ---------- */
+  $('#gtt-fix').addEventListener('click', function(){
+    undoSnap=snapshot();
+    var r=fixConflicts(); render();
+    announce(r.ok ? plural(r.moved,'Eintrag wurde','Eintr\u00e4ge wurden')+' verschoben.' : 'Nicht alle Konflikte lie\u00dfen sich l\u00f6sen.', true);
+  });
+
+  /* ---------- Alles l\u00f6schen ---------- */
+  $('#gtt-clear').addEventListener('click', function(){
+    if(!tasks.length) return announce('Es gibt nichts zu l\u00f6schen.', false);
+    ask('Alles l\u00f6schen?', 'Alle '+plural(tasks.length,'Eintrag','Eintr\u00e4ge')+' werden entfernt. Du kannst das direkt danach noch r\u00fcckg\u00e4ngig machen.',
+      [{label:'Abbrechen',value:false},{label:'Alles l\u00f6schen',value:true,cls:'gtt-btn-danger-solid'}]
+    ).then(function(ok){
+      if(!ok) return;
+      undoSnap=snapshot(); tasks=[]; render();
+      announce('Alle Eintr\u00e4ge wurden gel\u00f6scht.', true);
+    });
+  });
+
+  /* ---------- Download-Hilfe ---------- */
+  function download(name, parts, mime){
+    var blob=new Blob(parts,{type:mime}), url=URL.createObjectURL(blob), a=document.createElement('a');
+    a.href=url; a.download=name; a.style.display='none'; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+  }
+
+  /* ---------- CSV-Export ---------- */
+  function csvQ(v){ var s=v==null?'':String(v); return /[;"\r\n,]/.test(s) ? '"'+s.replace(/"/g,'""')+'"' : s; }
+  $('#gtt-export-csv').addEventListener('click', function(){
+    if(!tasks.length) return announce('Keine Daten zum Exportieren vorhanden.', false);
+    sortTasks();
+    var rows=[['id','typ','name','startDate','endDate','datum','responsible','beschreibung','color','vorgaenger_ids','abhaengigkeit_typ','puffer_tage']];
+    tasks.forEach(function(t){
+      rows.push([t.id,t.type,t.name,t.startDate,t.endDate,isMS(t)?t.startDate:'',t.responsible,t.description.replace(/\r?\n/g,' '),t.color,t.predecessors.join(','),t.depType,t.lag||0]);
+    });
+    download('gantt-projekt.csv', ['\uFEFF', rows.map(function(r){ return r.map(csvQ).join(';'); }).join('\r\n')], 'text/csv;charset=utf-8');
+    announce('CSV-Datei wurde erstellt.', false);
+  });
+
+  /* ---------- ICS-Export (RFC 5545) ---------- */
+  function icsEsc(s){ return String(s).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n'); }
+  function icsFold(line){
+    var enc=new TextEncoder(), out=[], cur='', bytes=0, limit=75;
+    for(var ch of line){
+      var b=enc.encode(ch).length;
+      if(bytes+b>limit){ out.push(cur); cur=' '; bytes=1; limit=75; }
+      cur+=ch; bytes+=b;
+    }
+    out.push(cur);
+    return out.join('\r\n');
+  }
+  $('#gtt-export-ics').addEventListener('click', function(){
+    if(!tasks.length) return announce('Keine Daten zum Exportieren vorhanden.', false);
+    sortTasks();
+    var stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
+    var L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Gantt-Planer//DE','CALSCALE:GREGORIAN','METHOD:PUBLISH'];
+    tasks.forEach(function(t){
+      var b=bounds(t);
+      var desc=[ isMS(t)?'Meilenstein':'Aufgabe ('+plural(duration(t),'Tag','Tage')+')',
+        t.description?'Beschreibung: '+t.description:'',
+        t.responsible?'Verantwortlich: '+t.responsible:'',
+        t.predecessors.length?'Vorg\u00e4nger: '+t.predecessors.map(function(p){ var x=byId(p); return x?x.name:p; }).join(', ')+' ('+t.depType+')':''
+      ].filter(Boolean).join('\n');
+      L.push('BEGIN:VEVENT','UID:'+t.id+'-'+t.startDate+'@gantt-planer','DTSTAMP:'+stamp,
+        'SUMMARY:'+icsEsc((isMS(t)?'\u25c6 ':'')+t.name),'DESCRIPTION:'+icsEsc(desc),
+        'DTSTART;VALUE=DATE:'+ds(b.s).replace(/-/g,''),'DTEND;VALUE=DATE:'+ds(b.e).replace(/-/g,''),
+        'TRANSP:TRANSPARENT','END:VEVENT');
+    });
+    L.push('END:VCALENDAR');
+    download('gantt-projekt.ics', [L.map(icsFold).join('\r\n')+'\r\n'], 'text/calendar;charset=utf-8');
+    announce('Kalenderdatei wurde erstellt.', false);
+  });
+
+  /* ---------- CSV-Import ---------- */
+  function parseCSV(text){
+    text=text.replace(/^\uFEFF/,'');
+    var first=text.split(/\r?\n/)[0]||'';
+    var delim=(first.match(/;/g)||[]).length >= (first.match(/,/g)||[]).length ? ';' : ',';
+    var rows=[], row=[], cur='', q=false;
+    for(var i=0;i<text.length;i++){
+      var ch=text[i];
+      if(q){
+        if(ch==='"'){ if(text[i+1]==='"'){ cur+='"'; i++; } else q=false; }
+        else cur+=ch;
+      } else if(ch==='"') q=true;
+      else if(ch===delim){ row.push(cur); cur=''; }
+      else if(ch==='\n'||ch==='\r'){ if(ch==='\r'&&text[i+1]==='\n') i++; row.push(cur); rows.push(row); row=[]; cur=''; }
+      else cur+=ch;
+    }
+    if(cur!==''||row.length){ row.push(cur); rows.push(row); }
+    rows=rows.filter(function(r){ return r.some(function(c){ return c.trim()!==''; }); });
+    return {headers:(rows.shift()||[]).map(function(h){ return h.trim().toLowerCase(); }), rows:rows};
+  }
+  function headerMap(h){
+    function find(alts){ for(var i=0;i<alts.length;i++){ var k=h.indexOf(alts[i]); if(k>-1) return k; } return -1; }
+    return {
+      id:find(['id']), typ:find(['typ','type']), name:find(['name','task','aufgabe','titel']),
+      start:find(['startdate','start','startdatum','beginn']), end:find(['enddate','end','enddatum','ende']),
+      datum:find(['datum','date']), resp:find(['responsible','verantwortlich','verantwortliche person','person','owner']),
+      desc:find(['beschreibung','description','notes','notizen']), color:find(['color','farbe']),
+      preds:find(['vorgaenger_ids','vorg\u00e4nger_ids','predecessors','vorgaenger','vorg\u00e4nger']),
+      dep:find(['abhaengigkeit_typ','abh\u00e4ngigkeit_typ','dependency_type','dep_type']), lag:find(['puffer_tage','puffer','lag'])
+    };
+  }
+  function normDate(v){
+    v=(v||'').trim(); if(!v) return '';
+    if(validIso(v)) return v;
+    var m=/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(v);
+    if(m){ var iso=m[3]+'-'+pad(+m[2])+'-'+pad(+m[1]); return validIso(iso)?iso:''; }
+    var d=new Date(v); if(!isNaN(d)) return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+    return '';
+  }
+  $('#gtt-import').addEventListener('click', function(){ $('#gtt-file').click(); });
+  $('#gtt-file').addEventListener('change', function(){
+    var input=this, file=input.files && input.files[0]; if(!file) return;
+    var reader=new FileReader();
+    reader.onerror=function(){ announce('Die Datei konnte nicht gelesen werden.', false); input.value=''; };
+    reader.onload=function(){
+      var parsed=parseCSV(String(reader.result)), mp=headerMap(parsed.headers);
+      input.value='';
+      if(mp.name<0 || !parsed.rows.length){ announce('Import fehlgeschlagen: keine passenden Spalten oder Daten gefunden.', false); return; }
+      var choice = tasks.length ? ask('CSV importieren', parsed.rows.length+' Zeilen gefunden. Sollen die vorhandenen Eintr\u00e4ge ersetzt oder mit den neuen zusammengef\u00fchrt werden?',
+        [{label:'Abbrechen',value:null},{label:'Zusammenf\u00fchren',value:'merge'},{label:'Ersetzen',value:'replace',cls:'gtt-btn-primary'}]) : Promise.resolve('replace');
+      choice.then(function(mode){
+        if(!mode) return;
+        undoSnap=snapshot();
+        if(mode==='replace') tasks=[];
+        syncCounters();
+        function g(r,k){ return mp[k]>-1 ? (r[mp[k]]||'').trim() : ''; }
+        var remap={}, added=[], skipped=0;
+        parsed.rows.forEach(function(r){
+          var t=normalize({
+            id:g(r,'id'), type:g(r,'typ'), name:g(r,'name'),
+            startDate:normDate(g(r,'start'))||normDate(g(r,'datum')), endDate:normDate(g(r,'end'))||normDate(g(r,'datum')),
+            color:g(r,'color'), responsible:g(r,'resp'), description:g(r,'desc'),
+            predecessors:g(r,'preds').split(/[,|]/).map(function(x){ return x.trim(); }).filter(Boolean),
+            depType:g(r,'dep')||'FS', lag:g(r,'lag')
+          });
+          if(!t || !g(r,'name')){ skipped++; return; }
+          var orig=t.id;
+          if(!t.id || byId(t.id) || added.some(function(a){ return a.id===t.id; })) t.id=genId(t.type);
+          if(orig) remap[orig]=t.id;
+          added.push(t);
+        });
+        added.forEach(function(t){ t.predecessors=t.predecessors.map(function(p){ return remap[p]||p; }); });
+        tasks=tasks.concat(added);
+        syncCounters(); cleanRefs(); render();
+        announce(added.length ? plural(added.length,'Eintrag','Eintr\u00e4ge')+' importiert'+(skipped?', '+skipped+' ung\u00fcltige Zeile(n) \u00fcbersprungen':'')+'.' : 'Keine g\u00fcltigen Eintr\u00e4ge gefunden.', added.length>0);
+      });
+    };
+    reader.readAsText(file,'utf-8');
+  });
+
+  /* ---------- Start ---------- */
+  load();
+  setDefaults();
+  render();
+})();
+</script>
+</div>
+</main>
+</body>
+</html>

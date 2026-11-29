@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Methoden-Werkstatt – Werkzeuge für Teams, Projekte und Beratung</title>
+<meta name="description" content="Scrum-Werkstatt, GROW-Coach, Design Thinking und Gantt-Planer mit Kreativitätstechniken, Retrospektiven und Impulskarten – alles im Browser.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f8fafc;color:#0f172a;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:16px;line-height:1.55}
+.wrap{max-width:1120px;margin:0 auto;padding:22px 16px 56px;display:grid;gap:34px}
+h1,h2,h3,p,ul{margin:0}
+a{color:#0369a1}
+:focus-visible{outline:3px solid #1d4ed8;outline-offset:2px;border-radius:6px}
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.hero{background:linear-gradient(135deg,#0c4a6e,#0369a1 60%,#0e7490);color:#fff;border-radius:22px;padding:38px 34px;display:grid;grid-template-columns:1fr auto;gap:28px;align-items:center;box-shadow:0 14px 34px rgba(12,74,110,.22)}
+.hero h1{font-size:clamp(1.8rem,3.6vw,2.6rem);line-height:1.12;letter-spacing:-.02em}
+.hero p{margin-top:12px;max-width:62ch;font-size:1.06rem;opacity:.96}
+.eyebrow{display:inline-block;margin-bottom:12px;font-size:.78rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);padding:4px 10px;border-radius:999px}
+.hero-tiles{display:grid;grid-template-columns:repeat(2,64px);gap:10px}
+.hero-tiles span{width:64px;height:64px;border-radius:16px;display:grid;place-items:center;font-weight:900;font-size:1.5rem;border:1px solid rgba(255,255,255,.5)}
+.sec-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.sec-head h2{font-size:1.4rem;letter-spacing:-.01em}
+.sec-head p{color:#475569;max-width:60ch}
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;list-style:none;padding:0}
+.tool{background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:12px;position:relative;overflow:hidden;box-shadow:0 1px 2px rgba(15,23,42,.04),0 8px 24px rgba(15,23,42,.05);transition:transform .15s,box-shadow .15s}
+.tool::before{content:"";position:absolute;inset:0 0 auto 0;height:6px;background:var(--c)}
+.tool:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(15,23,42,.1)}
+.tool-top{display:flex;align-items:center;gap:12px}
+.badge{width:48px;height:48px;border-radius:14px;background:var(--soft);color:var(--c);display:grid;place-items:center;font-weight:900;font-size:1.3rem;flex:0 0 auto}
+.tool h3{font-size:1.18rem}
+.kind{font-size:.8rem;font-weight:800;color:var(--c);text-transform:uppercase;letter-spacing:.06em}
+.tool p{color:#334155}
+.tool ul{list-style:none;padding:0;display:grid;gap:4px;font-size:.93rem;color:#334155}
+.tool li{padding-left:22px;position:relative}
+.tool li::before{content:"";position:absolute;left:4px;top:.5em;width:10px;height:6px;border-left:2.5px solid var(--c);border-bottom:2.5px solid var(--c);transform:rotate(-45deg)}
+.open{margin-top:auto;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:10px 16px;border-radius:12px;background:var(--c);color:#fff;font-weight:800;text-decoration:none}
+.open:hover{filter:brightness(1.1)}
+.open::after{content:"";position:absolute;inset:0}
+.blocks{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;list-style:none;padding:0}
+.block{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:18px 20px;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;align-items:start;position:relative;transition:border-color .15s}
+.block:hover{border-color:#0369a1}
+.block .ico{grid-row:1/3;width:44px;height:44px;border-radius:12px;background:#e0f2fe;color:#0369a1;display:grid;place-items:center}
+.block .ico svg{width:22px;height:22px}
+.block h3{font-size:1.05rem}
+.block h3 a{color:#0f172a;text-decoration:none}
+.block h3 a::after{content:"";position:absolute;inset:0;border-radius:16px}
+.block p{color:#475569;font-size:.94rem}
+.guide{background:#fff;border:1px solid #e2e8f0;border-radius:18px;overflow:hidden}
+.guide table{width:100%;border-collapse:collapse}
+.guide caption{text-align:left;padding:14px 20px;font-weight:700;color:#475569;border-bottom:1px solid #e2e8f0}
+.guide th,.guide td{padding:13px 20px;text-align:left;border-top:1px solid #eef2f7;vertical-align:middle}
+.guide thead th{background:#f8fafc;border-top:0;font-size:.88rem;text-transform:uppercase;letter-spacing:.05em;color:#475569}
+.guide td a{display:inline-block;margin:2px 6px 2px 0;padding:4px 12px;border-radius:999px;background:#e0f2fe;color:#075985;font-weight:700;text-decoration:none}
+.guide td a:hover{background:#bae6fd}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.note{background:#fff;border:1px solid #e2e8f0;border-left:5px solid #0369a1;border-radius:14px;padding:16px 18px}
+.note h3{font-size:1rem;margin-bottom:4px}
+.note p{color:#334155;font-size:.95rem}
+footer{color:#64748b;font-size:.88rem;text-align:center}
+@media (max-width:720px){.hero{grid-template-columns:1fr;padding:26px 22px}.hero-tiles{display:none}.guide th,.guide td{padding:11px 14px}}
+@media (prefers-reduced-motion:reduce){.tool{transition:none}.tool:hover{transform:none}}
+
+.ws-nav{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.3;background:#fff;border-bottom:1px solid #e2e8f0;position:relative;z-index:50}
+.ws-nav *{box-sizing:border-box}
+.ws-in{max-width:1200px;margin:0 auto;padding:8px 16px;display:flex;align-items:center;gap:14px;overflow-x:auto;scrollbar-width:thin}
+.ws-brand{display:inline-flex;align-items:center;gap:9px;font-weight:800;color:#0f172a;text-decoration:none;white-space:nowrap;padding:4px 6px;border-radius:10px}
+.ws-logo{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,#0c4a6e,#0369a1 60%,#0e7490);color:#fff;display:grid;place-items:center}
+.ws-logo svg{width:18px;height:18px}
+.ws-links{list-style:none;margin:0 0 0 auto;padding:0;display:flex;align-items:center;gap:4px}
+.ws-links a{display:inline-flex;align-items:center;gap:5px;padding:8px 12px;min-height:40px;border-radius:10px;color:#334155;font-weight:700;text-decoration:none;white-space:nowrap}
+.ws-links a:hover{background:#f1f5f9;color:#0f172a}
+.ws-links a[aria-current="page"]{background:#0369a1;color:#fff}
+.ws-links a svg{width:14px;height:14px;opacity:.75}
+.ws-sep{width:1px;height:24px;background:#e2e8f0;margin:0 6px}
+.ws-label{font-size:12px;font-weight:800;color:#64748b;text-transform:uppercase;letter-spacing:.06em;padding:0 4px;white-space:nowrap}
+.ws-sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.ws-nav a:focus-visible{outline:3px solid #1d4ed8;outline-offset:2px}
+@media print{.ws-nav{display:none!important}}
+</style>
+</head>
+<body>
+<nav class="ws-nav" aria-label="Methoden-Werkstatt"><div class="ws-in"><a class="ws-brand" href="./" aria-current="page"><span class="ws-logo"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>Methoden-Werkstatt</a><ul class="ws-links"><li><a href="./scrum/">Scrum</a></li><li><a href="./grow/">GROW</a></li><li><a href="./design-thinking/">Design Thinking</a></li><li><a href="./gantt/">Gantt</a></li><li class="ws-sep" aria-hidden="true"></li><li class="ws-label" aria-hidden="true">Bausteine</li><li><a href="./kreativitaet/" target="_blank" rel="noopener">Kreativität<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg><span class="ws-sr"> (öffnet in neuem Tab)</span></a></li><li><a href="./retros/" target="_blank" rel="noopener">Retros<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg><span class="ws-sr"> (öffnet in neuem Tab)</span></a></li><li><a href="./impulskarten/" target="_blank" rel="noopener">Impulskarten<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg><span class="ws-sr"> (öffnet in neuem Tab)</span></a></li></ul></div></nav>
+<main class="wrap">
+  <header class="hero">
+    <div>
+      <span class="eyebrow">Vier Werkzeuge · drei Bausteine</span>
+      <h1>Methoden-Werkstatt</h1>
+      <p>Werkzeuge für Zusammenarbeit in Unterricht, Kollegium und Schulentwicklung: Projekte steuern, beraten, Probleme lösen und planen – im gleichen Design und gemeinsam im Raum per Code.</p>
+    </div>
+    <div class="hero-tiles" aria-hidden="true"><span style="background:#0369a1">S</span><span style="background:#047857">G</span><span style="background:#be123c">D</span><span style="background:#b45309">Z</span></div>
+  </header>
+
+  <section aria-labelledby="h-tools">
+    <div class="sec-head"><h2 id="h-tools">Werkzeuge</h2><p>Jedes Werkzeug funktioniert für sich. Scrum, GROW und Design Thinking bieten gemeinsame Räume mit Live-Synchronisierung.</p></div>
+    <ul class="tools"><li class="tool" style="--c:#0369a1;--soft:#e0f2fe"><div class="tool-top"><span class="badge" aria-hidden="true">S</span><div><p class="kind">eduScrum</p><h3 id="t-scrum">Scrum-Werkstatt</h3></div></div><p>Teams planen und steuern ein Projekt in Sprints: Backlog, User Stories, Schätzen, Board, Stand-up, Review und Retrospektive in einem gemeinsamen Raum.</p><ul aria-label="Geeignet für"><li>Projektarbeit über mehrere Wochen</li><li>Lehrkraft-Bereich mit Klassenübersicht</li><li>Erklärvideos für Lehrkräfte und Lernende</li></ul><a class="open" href="./scrum/" aria-describedby="t-scrum">Öffnen<span class="sr"> – Scrum-Werkstatt</span></a></li><li class="tool" style="--c:#047857;--soft:#d1fae5"><div class="tool-top"><span class="badge" aria-hidden="true">G</span><div><p class="kind">Beratung</p><h3 id="t-grow">GROW-Coach</h3></div></div><p>Strukturierte, lösungsorientierte Beratung in vier Phasen: Ziel, Ist-Stand, Optionen, Umsetzung – mit SMART-Hilfen und Timer.</p><ul aria-label="Geeignet für"><li>Unterrichtsnachbesprechung</li><li>Kollegiale Fallberatung</li><li>Lerncoaching und Zielvereinbarungen</li></ul><a class="open" href="./grow/" aria-describedby="t-grow">Öffnen<span class="sr"> – GROW-Coach</span></a></li><li class="tool" style="--c:#be123c;--soft:#ffe4e6"><div class="tool-top"><span class="badge" aria-hidden="true">D</span><div><p class="kind">Innovation</p><h3 id="t-design-thinking">Design Thinking</h3></div></div><p>Vom unklaren Problem zur getesteten Idee in sechs Phasen – mit Wie-könnten-wir-Frage, Ideenwand und Punktabstimmung.</p><ul aria-label="Geeignet für"><li>Schulentwicklungs- und Unterrichtsprojekte</li><li>Problemlösen mit Lernenden</li><li>Gemeinsam Ideen bewerten</li></ul><a class="open" href="./design-thinking/" aria-describedby="t-design-thinking">Öffnen<span class="sr"> – Design Thinking</span></a></li><li class="tool" style="--c:#b45309;--soft:#fef3c7"><div class="tool-top"><span class="badge" aria-hidden="true">Z</span><div><p class="kind">Zeitplan</p><h3 id="t-gantt">Gantt-Planer</h3></div></div><p>Aufgaben, Meilensteine und Abhängigkeiten auf einer Zeitachse planen. Konflikte erkennen und als Kalender exportieren.</p><ul aria-label="Geeignet für"><li>Projektzeitpläne</li><li>Abhängigkeiten sichtbar machen</li><li>Termine in den Kalender übernehmen</li></ul><a class="open" href="./gantt/" aria-describedby="t-gantt">Öffnen<span class="sr"> – Gantt-Planer</span></a></li></ul>
+  </section>
+
+  <section aria-labelledby="h-blocks">
+    <div class="sec-head"><h2 id="h-blocks">Bausteine</h2><p>Aus jedem Werkzeug per Button erreichbar. Sie öffnen sich dort in einem neuen Tab, damit euer Raum verbunden bleibt.</p></div>
+    <ul class="blocks"><li class="block"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.4 1.1 2.2h5c0-.8.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/></svg></span><h3><a href="./kreativitaet/">Kreativitätstechniken</a></h3><p>8 Techniken mit eigenen Tools: Reizwörter, Impulsbilder, morphologische Matrix, Osborn-Liste, 6 Hüte und mehr.</p></li><li class="block"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 14-5.3L20 9"/><path d="M20 4v5h-5"/><path d="M20 12a8 8 0 0 1-14 5.3L4 15"/><path d="M4 20v-5h5"/></svg></span><h3><a href="./retros/">Retrospektiven</a></h3><p>12 Formate mit Auswahlhilfe – von Starfish bis Segelschiff, für wenig Zeit oder für Stimmung und Energie.</p></li><li class="block"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="10" height="14" rx="2"/><path d="M9 4.5l9.5 2.5-3.2 12.1"/></svg></span><h3><a href="./impulskarten/">Impulskarten</a></h3><p>Karten mit Vorder- und Rückseite erstellen, zeigen, drucken und weitergeben. Fragen aus GROW und Design Thinking lassen sich übernehmen.</p></li></ul>
+  </section>
+
+  <section aria-labelledby="h-guide">
+    <div class="sec-head"><h2 id="h-guide">Was passt wann?</h2></div>
+    <div class="guide"><table><caption>Typische Situationen und das passende Werkzeug</caption>
+      <thead><tr><th scope="col">Situation</th><th scope="col">Werkzeug</th></tr></thead><tbody><tr><td>Ein Team arbeitet mehrere Wochen an einem Projekt.</td><td><a href="./scrum/">Scrum-Werkstatt</a><a href="./gantt/">Gantt-Planer</a></td></tr><tr><td>Eine Person möchte ein Anliegen klären oder ein Ziel vereinbaren.</td><td><a href="./grow/">GROW-Coach</a></td></tr><tr><td>Das Problem ist noch unklar, Lösungen fehlen.</td><td><a href="./design-thinking/">Design Thinking</a></td></tr><tr><td>Termine, Meilensteine und Abhängigkeiten sollen im Blick bleiben.</td><td><a href="./gantt/">Gantt-Planer</a></td></tr><tr><td>Ihr braucht neue Ideen oder wollt Ideen bewerten.</td><td><a href="./kreativitaet/">Kreativitätstechniken</a><a href="./design-thinking/">Ideenwand</a></td></tr><tr><td>Eine Projektphase ist abgeschlossen – Zeit für den Rückblick.</td><td><a href="./retros/">Retrospektiven</a></td></tr></tbody></table></div>
+  </section>
+
+  <section aria-labelledby="h-notes">
+    <div class="sec-head"><h2 id="h-notes">Gut zu wissen</h2></div>
+    <div class="notes">
+      <div class="note"><h3>Räume per Code</h3><p>Wer den Code kennt, kann beitreten. Bitte nur Vornamen oder Pseudonyme verwenden.</p></div>
+      <div class="note"><h3>Daten im Browser</h3><p>Inhalte werden zusätzlich im eigenen Browser gespeichert. Exporte (HTML, CSV, Kalender) sichern eure Ergebnisse dauerhaft.</p></div>
+      <div class="note"><h3>Barrierearm</h3><p>Alle Werkzeuge sind per Tastatur bedienbar, mit Screenreader nutzbar und kontrastreich gestaltet.</p></div>
+    </div>
+  </section>
+
+  <footer>Methoden-Werkstatt · Werkzeuge für Unterricht und Fortbildung</footer>
+</main>
+</body>
+</html>
