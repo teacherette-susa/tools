@@ -13,3 +13,4 @@ Kleine HTML-Werkzeuge für Fortbildungen und Unterricht, veröffentlicht über G
 | Retrospektiven | https://teacherette-susa.github.io/tools/retrospektiven/ |
 | Kreativitätstechniken | https://teacherette-susa.github.io/tools/kreativitaetstechniken/ |
 | Scrum-Werkstatt | https://teacherette-susa.github.io/tools/scrum-werkstatt/ |
+| Methoden-Werkstatt (Scrum, GROW, Design Thinking, Gantt + Bausteine) | https://teacherette-susa.github.io/tools/werkstatt/ |
