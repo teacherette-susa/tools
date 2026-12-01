@@ -174,7 +174,7 @@ const markDone = id => { S.done[id] = true; save(); renderNav(); };
 
 const SECTIONS = [
   ['start', 'Start'], ['mediation-1', 'Mediation 1'], ['bausteine', 'E-Mail-Bausteine'], ['antwort-1', 'Antwort 1'],
-  ['matching', 'Matching'], ['probeklausur', 'Probeklausur'], ['vokabeln', 'Vokabeltrainer']];
+  ['matching', 'Matching'], ['probeklausur', 'Probeklausur'], ['vokabeln', 'Vokabeltrainer'], ['ergebnisse', 'Ergebnisse']];
 const cur = () => { const h = location.hash.slice(1); return SECTIONS.some(s => s[0] === h) ? h : 'start'; };
 function renderNav() {
   $('#nav').innerHTML = SECTIONS.map(([id, t]) =>
@@ -217,7 +217,8 @@ function bindMediation(root, med, sid) {
   root.querySelectorAll('.key input').forEach(c => c.addEventListener('change', () => {
     S.txt[`${med.id}-q${c.dataset.q}-c${c.dataset.j}`] = c.checked; save(); upd(); }));
   root.querySelector('[data-act=reveal]').addEventListener('click', () => {
-    root.querySelectorAll('.key').forEach(k => k.hidden = false); upd(); markDone(sid); });
+    root.querySelectorAll('.key').forEach(k => k.hidden = false); upd(); S.txt[med.id + '-rev'] = true; markDone(sid); });
+  if (S.txt[med.id + '-rev']) { root.querySelectorAll('.key').forEach(k => k.hidden = false); upd(); }
 }
 
 function compose(rep, sid) {
@@ -233,6 +234,24 @@ function compose(rep, sid) {
    <button data-act="model">Musterlösung</button><button data-act="copy">Text kopieren</button><button data-act="clear">Leeren</button></div>
    <div data-out></div>`;
 }
+function wordCount(t) { return ((t || '').match(/[A-Za-zÀ-ÿ0-9'’-]+/g) || []).length; }
+function formCheck(rep, v) {
+  const body = (v.body || '').trim(), lines = body.split(/\n/).map(s => s.trim()).filter(Boolean);
+  const last = lines[lines.length - 1] || '', paras = body.split(/\n\s*\n/).filter(s => s.trim()).length, n = wordCount(body);
+  const sur = rep.recipient.split(' ').pop(), subj = (v.subject || '').trim();
+  return [
+    [/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test((v.from || '').trim()), 'From: eine gültige E-Mail-Adresse (z. B. vorname.nachname@…de)'],
+    [(v.to || '').trim().toLowerCase() === rep.to, `To: Empfängeradresse genau aus der Einladung übernehmen (${rep.to})`],
+    [/^re:/i.test(subj), 'Subject: mit „Re:“ auf die Einladung antworten'],
+    [subj.includes(rep.ref), `Subject: Referenznummer ${rep.ref} angeben`],
+    [new RegExp('^Dear (Mr|Ms|Mrs) ' + sur + ',', 'i').test(lines[0] || ''), `Anrede: „Dear ${/Price/.test(sur) ? 'Ms' : 'Mr'} ${sur},“ – mit Nachname und Komma`],
+    [/(kind|best|warm) regards|yours sincerely|yours faithfully/i.test(body), 'Grußformel: Kind regards / Best regards'],
+    [/^[A-ZÄÖÜ][a-zäöüß]+ [A-ZÄÖÜ][a-zäöüß]+$/.test(last), 'Name: vollständiger Name in der letzten Zeile'],
+    [paras >= 4, 'Absätze: Leerzeilen zwischen Anrede, Anlass, Hauptteil, Schluss'],
+    [!/\b(I'm|I’m|can't|can’t|don't|don’t|won't|isn't|it's|I'll|I've|gonna|wanna)\b/i.test(body), 'Register: keine Kurzformen (I am statt I’m, cannot statt can’t)'],
+    [!/^(hi|hey|hello)\b|\b(cheers|bye|thx|see you)\b/i.test(body), 'Register: keine informellen Wendungen (Hi, Cheers, See you …)'],
+    [n >= 110 && n <= 165, `Umfang: ${n} Wörter – Ziel sind ca. 120–150`]];
+}
 function bindCompose(root, rep, sid) {
   const k = rep.id, get = f => root.querySelector(`[data-f=${f}]`).value;
   const wc = () => { const n = (get('body').match(/[A-Za-zÀ-ÿ0-9'’-]+/g) || []).length; const el = root.querySelector('[data-wc]');
@@ -242,21 +261,7 @@ function bindCompose(root, rep, sid) {
   const out = root.querySelector('[data-out]');
   const act = {
     check() {
-      const body = get('body').trim(), lines = body.split(/\n/).map(s => s.trim()).filter(Boolean);
-      const last = lines[lines.length - 1] || '', paras = body.split(/\n\s*\n/).filter(s => s.trim()).length, n = wc();
-      const sur = rep.recipient.split(' ').pop();
-      const R = [
-        [/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(get('from').trim()), 'From: eine gültige E-Mail-Adresse (z. B. vorname.nachname@…de)'],
-        [get('to').trim().toLowerCase() === rep.to, `To: Empfängeradresse genau aus der Einladung übernehmen (${rep.to})`],
-        [/^re:/i.test(get('subject').trim()), 'Subject: mit „Re:“ auf die Einladung antworten'],
-        [get('subject').includes(rep.ref), `Subject: Referenznummer ${rep.ref} angeben`],
-        [new RegExp('^Dear (Mr|Ms|Mrs) ' + sur + ',', 'i').test(lines[0] || ''), `Anrede: „Dear ${/Price/.test(sur) ? 'Ms' : 'Mr'} ${sur},“ – mit Nachname und Komma`],
-        [/(kind|best|warm) regards|yours sincerely|yours faithfully/i.test(body), 'Grußformel: Kind regards / Best regards'],
-        [/^[A-ZÄÖÜ][a-zäöüß]+ [A-ZÄÖÜ][a-zäöüß]+$/.test(last), 'Name: vollständiger Name in der letzten Zeile'],
-        [paras >= 4, 'Absätze: Leerzeilen zwischen Anrede, Anlass, Hauptteil, Schluss'],
-        [!/\b(I'm|I’m|can't|can’t|don't|don’t|won't|isn't|it's|I'll|I've|gonna|wanna)\b/i.test(body), 'Register: keine Kurzformen (I am statt I’m, cannot statt can’t)'],
-        [!/^(hi|hey|hello)\b|\b(cheers|bye|thx|see you)\b/i.test(body), 'Register: keine informellen Wendungen (Hi, Cheers, See you …)'],
-        [n >= 110 && n <= 165, `Umfang: ${n} Wörter – Ziel sind ca. 120–150`]];
+      const R = formCheck(rep, { from: get('from'), to: get('to'), subject: get('subject'), body: get('body') }); wc();
       const ok = R.filter(r => r[0]).length;
       out.innerHTML = `<div class="panel"><b>Form-Check: ${ok} von ${R.length} Punkten erfüllt</b>
         <ul class="chk">${R.map(([g, t]) => `<li class="${g ? 'ok' : 'warn'}">${esc(t)}</li>`).join('')}</ul>
@@ -288,7 +293,8 @@ V.start = el => {
     ['antwort-1', 'Antwort 1', 'Normgerechte Antwort-E-Mail mit Hilfen schreiben'],
     ['matching', 'Matching', 'Working conditions, employment, workplaces – 3 Runden'],
     ['probeklausur', 'Probeklausur', 'Mediation + Antwort ohne Hilfen, 40 Minuten'],
-    ['vokabeltrainer', 'Vokabeltrainer', 'Unit 2, V7–V11: Karteikasten, Quiz, Zuordnen, Buchstabieren, Hören']];
+    ['vokabeltrainer', 'Vokabeltrainer', 'Unit 2, V7–V11: Karteikasten, Quiz, Zuordnen, Buchstabieren, Hören'],
+    ['ergebnisse', 'Ergebnisse sichern', 'Als HTML-Datei exportieren oder einen früheren Stand importieren']];
   el.innerHTML = `<section class="band hero"><div><p class="pill">Unit 2 · The workplace that fits best</p>
    <h1 style="margin-top:14px">Preparing for an assessment centre</h1>
    <p class="lead">Training für die Klassenarbeit: englische Einladungen verstehen, auf Deutsch weitergeben und eine normgerechte Antwort-E-Mail schreiben. Dazu der Wortschatz aus Unit 2.</p>
@@ -346,7 +352,7 @@ V.matching = el => {
   let si = S.mset || 0;
   const draw = () => {
     const m = D.match[si], L = 'ABCDEFGHIJKL';
-    let pairs = {}, sel = null, checked = false;
+    let pairs = {}, sel = null, checked = false, solShown = false;
     el.innerHTML = `<section class="band"><h2>Matching: ${esc(m.title)}</h2>
       <p class="lead">Ordnen Sie den englischen Wörtern (1–10) die deutschen Übersetzungen (A–L) zu: erst links klicken, dann rechts. Zwei deutsche Übersetzungen werden nicht gebraucht.</p>
       <div class="seg" role="group" aria-label="Runde">${D.match.map((x, i) => `<button data-set="${i}" aria-pressed="${i === si}">${x.id}: ${esc(x.title)}</button>`).join('')}</div>
@@ -367,8 +373,8 @@ V.matching = el => {
       const j = +b.dataset.de; for (const k in pairs) if (pairs[k] === j) delete pairs[k]; pairs[sel] = j; checked = false;
       const nx = m.en.findIndex((_, i) => pairs[i] === undefined); sel = nx < 0 ? null : nx; $('[data-sc]', el).textContent = ''; paint(); });
     $('[data-a=chk]', el).onclick = () => { checked = true; paint(); const ok = m.en.filter((_, i) => pairs[i] !== undefined && L[pairs[i]] === m.key[i]).length;
-      $('[data-sc]', el).textContent = `${ok} / 10 richtig`; if (ok === 10) { S.done['match' + si] = true; if ([0, 1, 2].every(x => S.done['match' + x])) markDone('matching'); else save(); } };
-    $('[data-a=sol]', el).onclick = () => { m.key.forEach((l, i) => pairs[i] = L.indexOf(l)); checked = true; sel = null; paint(); $('[data-sc]', el).textContent = 'Nicht benötigt: ' + m.distract.join(', '); };
+      S.mres = S.mres || {}; S.mres[si] = { pairs: { ...pairs }, ok, sol: solShown }; save(); $('[data-sc]', el).textContent = `${ok} / 10 richtig`; if (ok === 10 && !solShown) { S.done['match' + si] = true; if ([0, 1, 2].every(x => S.done['match' + x])) markDone('matching'); else save(); } };
+    $('[data-a=sol]', el).onclick = () => { solShown = true; m.key.forEach((l, i) => pairs[i] = L.indexOf(l)); checked = true; sel = null; paint(); $('[data-sc]', el).textContent = 'Nicht benötigt: ' + m.distract.join(', '); };
     $('[data-a=new]', el).onclick = draw;
     sel = 0; paint();
   };
@@ -413,7 +419,7 @@ function lev(a, b) { const d = Array.from({ length: a.length + 1 }, (_, i) => [i
   for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return d[a.length][b.length]; }
 const words = () => VT.topic === 'ALL' ? ALL : ALL.filter(w => w.topic === VT.topic);
 const pick = () => { const ws = words(), weak = ws.filter(w => box(w) < 2), pool = weak.length && Math.random() < .8 ? weak : ws; return pool[Math.floor(Math.random() * pool.length)]; };
-const tally = ok => { VT.tries++; if (ok) VT.right++; const c = document.querySelector('.cnt'); if (c) c.textContent = `${VT.right} / ${VT.tries}`; };
+const tally = ok => { VT.tries++; if (ok) VT.right++; S.vstat = S.vstat || {}; const m = S.vstat[VT.mode] = S.vstat[VT.mode] || [0, 0]; m[1]++; if (ok) m[0]++; save(); const c = document.querySelector('.cnt'); if (c) c.textContent = `${VT.right} / ${VT.tries}`; };
 const bump = (w, ok) => { const b = box(w); S.box[wid(w)] = ok ? Math.min(2, b + 1) : (b === 2 ? 1 : b); save(); };
 
 V.vokabeln = el => {
@@ -508,6 +514,125 @@ function typing(st, listen) {
 }
 function spell(st) { typing(st, false); }
 function listen(st) { typing(st, true); }
+
+/* ---------- export / import ---------- */
+const MODES = { cards: 'Karteikasten', quiz: 'Quiz', pairs: 'Zuordnen', spell: 'Buchstabieren', listen: 'Hören' };
+function medResult(med) {
+  const rev = !!S.txt[med.id + '-rev'];
+  return med.questions.map((q, i) => { const k = `${med.id}-q${i}`, n = q.key.filter((_, j) => S.txt[`${k}-c${j}`]).length;
+    return { q: q.q, ans: S.txt[k] || '', pts: rev ? Math.min(n, q.pts) : null, max: q.pts, hits: q.key.filter((_, j) => S.txt[`${k}-c${j}`]) }; });
+}
+function mailVals(r) { return { from: S.txt[r.id + 'from'] || '', to: S.txt[r.id + 'to'] || '', subject: S.txt[r.id + 'subject'] || '', body: S.txt[r.id + 'body'] || '' }; }
+function summary() {
+  const meds = D.med.map(m => ({ m, r: medResult(m) }));
+  const order = (S.seq || []).length ? (S.seq || []).filter((x, p) => x === p).length : null;
+  const regN = Object.keys(S.reg || {}).length, regOk = D.register.filter(([, f], i) => (S.reg || {})[i] === f).length;
+  const mails = D.reply.map(r => { const v = mailVals(r); return { r, v, fc: v.body ? formCheck(r, v) : null, words: wordCount(v.body),
+    chk: Object.entries(D.check).map(([c, its]) => [c, its.filter((_, j) => S.txt[r.id + 'c' + c + j]).length, its.length]) }; });
+  const match = D.match.map((m, i) => ({ m, res: (S.mres || {})[i] }));
+  const voc = D.vocab.map(v => ({ v, c: [0, 1, 2].map(b => v.words.filter(w => box(w) === b).length) }));
+  return { meds, order, regN, regOk, mails, match, voc };
+}
+function buildReport() {
+  const X = summary(), who = S.who || {}, now = new Date();
+  const dt = now.toLocaleDateString('de-DE') + ', ' + now.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+  const pts = r => r.pts === null ? 'nicht ausgewertet' : `${r.pts} / ${r.max} P.`;
+  const medH = (x, title) => `<h2>${esc(title)}</h2>${x.r.map((r, i) => `<div class="q"><h3>${i + 1}. ${esc(r.q)} <span>${pts(r)}</span></h3>
+    <p class="ans">${r.ans ? esc(r.ans).replace(/\n/g, '<br>') : '<i>keine Antwort</i>'}</p>${r.hits.length ? `<p class="hit">Selbst abgehakt: ${r.hits.map(esc).join(' · ')}</p>` : ''}</div>`).join('')}
+    <p class="sum">Summe: ${x.r.every(r => r.pts !== null) ? x.r.reduce((a, r) => a + r.pts, 0) + ' / 15 P. (Selbsteinschätzung)' : 'Erwartungshorizont noch nicht aufgedeckt'}</p>`;
+  const mailH = (x, title) => `<h2>${esc(title)}</h2>${x.v.body ? `<div class="mail"><div><b>From:</b> ${esc(x.v.from)}</div><div><b>To:</b> ${esc(x.v.to)}</div><div><b>Subject:</b> ${esc(x.v.subject)}</div><pre>${esc(x.v.body)}</pre></div>
+    <p class="sum">${x.words} Wörter · Form-Check: ${x.fc.filter(r => r[0]).length} / ${x.fc.length}</p><ul class="fc">${x.fc.map(([g, t]) => `<li class="${g ? 'ok' : 'no'}">${g ? '✓' : '✗'} ${esc(t)}</li>`).join('')}</ul>
+    <p>Checkliste (selbst abgehakt): ${x.chk.map(([c, n, m]) => `${esc(c)} ${n}/${m}`).join(' · ')}</p>` : '<p><i>noch nicht bearbeitet</i></p>'}`;
+  const state = JSON.stringify({ app: 'assessment-centre-unit2', v: 1, exported: now.toISOString(), S }).replace(/</g, '\\u003c');
+  const logo = document.querySelector('.logo')?.src || '';
+  return `<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ergebnis – ${esc(who.name || 'ohne Namen')} – Assessment Centre Training</title>
+<style>body{font:15px/1.5 Arial,Helvetica,sans-serif;color:#101418;max-width:820px;margin:0 auto;padding:24px}header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;border-bottom:3px solid #ffd84a;padding-bottom:12px}
+header img{height:44px}h1{font-size:24px;margin:0}h2{font-size:18px;margin:26px 0 8px;color:#1f4e79;border-bottom:1px solid #dfe3e8;padding-bottom:4px}h3{font-size:15px;margin:12px 0 4px;display:flex;justify-content:space-between;gap:10px}h3 span{white-space:nowrap;color:#1f4e79}
+.meta{color:#5b6573}.ans{background:#f4f6f8;border-radius:8px;padding:8px 10px;margin:4px 0}.hit{font-size:13px;color:#1d7a46;margin:2px 0}.sum{font-weight:700}
+.mail{border:1.5px solid #2f3b4a;border-radius:8px;padding:10px 12px}.mail pre{white-space:pre-wrap;font:inherit;margin:10px 0 0;border-top:1px solid #dfe3e8;padding-top:8px}
+ul.fc{list-style:none;padding:0;font-size:13px;columns:2}.fc .ok{color:#1d7a46}.fc .no{color:#b3261e}table{border-collapse:collapse;width:100%}td,th{border:1px solid #dfe3e8;padding:5px 8px;text-align:left}th{background:#f4f6f8}td.n{text-align:right}
+.note{font-size:12px;color:#5b6573;margin-top:30px}@media print{body{padding:0}h2{break-after:avoid}.q,.mail{break-inside:avoid}}@media(max-width:600px){ul.fc{columns:1}}</style></head><body>
+<header><div><h1>Assessment Centre Training – Ergebnis</h1><p class="meta">Englisch · Unit 2 · The workplace that fits best</p>
+<p><b>Name:</b> ${esc(who.name || '—')} &nbsp; <b>Klasse:</b> ${esc(who.cls || '—')}<br><b>Exportiert:</b> ${esc(dt)}</p></div>${logo ? `<img src="${logo}" alt="Schullogo">` : ''}</header>
+<h2>Überblick</h2><table><tr><th>Bereich</th><th>Ergebnis</th></tr>
+${X.meds.map((x, i) => `<tr><td>${i ? 'Probeklausur – Mediation' : 'Mediation 1'}</td><td>${x.r.every(r => r.pts !== null) ? x.r.reduce((a, r) => a + r.pts, 0) + ' / 15 P.' : 'nicht ausgewertet'}</td></tr>`).join('')}
+<tr><td>E-Mail-Bausteine a) Reihenfolge</td><td>${X.order === null ? 'nicht bearbeitet' : X.order + ' / 8 an richtiger Stelle'}</td></tr>
+<tr><td>E-Mail-Bausteine b) formell/informell</td><td>${X.regOk} / ${D.register.length} richtig (${X.regN} bearbeitet)</td></tr>
+${X.mails.map((x, i) => `<tr><td>${i ? 'Probeklausur – Antwortschreiben' : 'Antwortschreiben 1'}</td><td>${x.fc ? `${x.words} Wörter · Form-Check ${x.fc.filter(r => r[0]).length}/${x.fc.length}` : 'nicht bearbeitet'}</td></tr>`).join('')}
+${X.match.map(x => `<tr><td>Matching ${esc(x.m.id)}: ${esc(x.m.title)}</td><td>${x.res ? x.res.ok + ' / 10' + (x.res.sol ? ' (nach Lösungsanzeige)' : '') : 'nicht geprüft'}</td></tr>`).join('')}
+<tr><td>Probeklausur – Restzeit</td><td>${S.tleft != null ? Math.floor(S.tleft / 60) + ':' + String(S.tleft % 60).padStart(2, '0') + ' min von 40:00' : 'Timer nicht gestartet'}</td></tr></table>
+${medH(X.meds[0], 'Mediation 1')}${mailH(X.mails[0], 'Antwortschreiben 1')}${medH(X.meds[1], 'Probeklausur – Mediation 2')}${mailH(X.mails[1], 'Probeklausur – Antwortschreiben 2')}
+<h2>Vokabeltrainer Unit 2</h2><table><tr><th>Thema</th><th>Neu</th><th>Üben</th><th>Gelernt</th></tr>${X.voc.map(x => `<tr><td>${esc(x.v.id)} ${esc(x.v.title)}</td>${x.c.map(n => `<td class="n">${n}</td>`).join('')}</tr>`).join('')}</table>
+<p>Übungsstatistik: ${Object.entries(S.vstat || {}).map(([m, [r, t]]) => `${MODES[m] || m} ${r}/${t} richtig`).join(' · ') || 'noch keine Übungen'}</p>
+<p class="note">Erstellt mit dem Assessment Centre Training. Punkte bei der Mediation sind Selbsteinschätzungen der Lernenden. Diese Datei kann im Tool unter „Ergebnisse → Importieren“ wieder geladen werden.</p>
+<script type="application/json" id="ac-state">${state}<\/script></body></html>`;
+}
+function download(name, text) {
+  try { const url = URL.createObjectURL(new Blob([text], { type: 'text/html;charset=utf-8' })); const a = document.createElement('a');
+    a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000); return true; }
+  catch (e) { return false; }
+}
+V.ergebnisse = el => {
+  S.who = S.who || {};
+  const X = summary();
+  const done = SECTIONS.filter(([id]) => id !== 'start' && id !== 'ergebnisse' && S.done[id]).length;
+  el.innerHTML = `<section class="band"><h2>Ergebnisse sichern</h2>
+   <p class="lead">Exportieren Sie Ihren Stand als HTML-Datei. Die Datei können Sie Ihrer Lehrkraft schicken (z. B. über Moodle) oder später hier wieder importieren, auch auf einem anderen Gerät.</p>
+   <div class="two"><div>
+     <div class="panel" style="margin-top:0"><b>Angaben für den Export</b>
+       <label style="display:block;margin-top:10px">Name<br><input data-w="name" value="${esc(S.who.name || '')}" autocomplete="name" style="width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)"></label>
+       <label style="display:block;margin-top:10px">Klasse<br><input data-w="cls" value="${esc(S.who.cls || '')}" style="width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)"></label>
+       <div class="row"><button class="yel" data-x="exp">Als HTML exportieren</button><button data-x="show">HTML anzeigen &amp; kopieren</button></div>
+       <div data-xo></div></div>
+     <div class="panel"><b>Früheren Stand importieren</b>
+       <p class="sample" style="margin:6px 0 10px">Wählen Sie eine exportierte Ergebnis-Datei (.html). Ihr aktueller Stand in diesem Browser wird dabei ersetzt.</p>
+       <input type="file" accept=".html,.htm,text/html" data-x="file" style="font-size:16px;max-width:100%">
+       <div data-io></div></div></div>
+   <div><div class="panel" style="margin-top:0"><b>Ihr aktueller Stand</b> <span class="pill" style="margin-left:6px">${done} / 6 Abschnitte bearbeitet</span>
+     <ul class="chk">${[
+       ['Mediation 1', X.meds[0].r.every(r => r.pts !== null) ? X.meds[0].r.reduce((a, r) => a + r.pts, 0) + ' / 15 P.' : null],
+       ['E-Mail-Bausteine', X.order === null && !X.regN ? null : `Reihenfolge ${X.order ?? 0}/8 · formell/informell ${X.regOk}/${D.register.length}`],
+       ['Antwortschreiben 1', X.mails[0].fc ? `${X.mails[0].words} Wörter · Form-Check ${X.mails[0].fc.filter(r => r[0]).length}/11` : null],
+       ...X.match.map(x => ['Matching ' + x.m.id, x.res ? x.res.ok + ' / 10' + (x.res.sol ? ' (Lösung angesehen)' : '') : null]),
+       ['Probeklausur Mediation', X.meds[1].r.every(r => r.pts !== null) ? X.meds[1].r.reduce((a, r) => a + r.pts, 0) + ' / 15 P.' : null],
+       ['Probeklausur Antwort', X.mails[1].fc ? `${X.mails[1].words} Wörter · Form-Check ${X.mails[1].fc.filter(r => r[0]).length}/11` : null],
+       ['Vokabeln gelernt', (n => n ? n + ' / ' + ALL.length : null)(X.voc.reduce((a, x) => a + x.c[2], 0))]
+     ].map(([t, v]) => `<li class="${v ? 'ok' : 'warn'}"><b>${esc(t)}:</b> ${v ? esc(v) : 'noch offen'}</li>`).join('')}</ul></div>
+     <div class="row"><button data-x="reset">Alles zurücksetzen</button><span class="sample" data-rs></span></div></div></div></section>`;
+  el.querySelectorAll('[data-w]').forEach(i => i.addEventListener('input', () => { S.who[i.dataset.w] = i.value.trim(); save(); }));
+  const xo = $('[data-xo]', el), io = $('[data-io]', el);
+  const fname = () => { const d = new Date().toISOString().slice(0, 10), n = (S.who.name || 'Ergebnis').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ß/g, 'ss').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '');
+    return `AssessmentCentre_${n}_${d}.html`; };
+  $('[data-x=exp]', el).onclick = () => {
+    if (!S.who.name) { xo.innerHTML = '<p class="fb no" style="color:var(--bad)">Bitte tragen Sie zuerst Ihren Namen ein.</p>'; $('[data-w=name]', el).focus(); return; }
+    const ok = download(fname(), buildReport());
+    xo.innerHTML = `<p class="sample">${ok ? `Die Datei <b>${esc(fname())}</b> wird heruntergeladen. Falls nichts passiert, nutzen Sie „HTML anzeigen &amp; kopieren“.` : 'Download ist hier nicht möglich – nutzen Sie „HTML anzeigen & kopieren“.'}</p>`; };
+  $('[data-x=show]', el).onclick = () => {
+    xo.innerHTML = `<textarea class="ans" readonly style="min-height:160px;font-size:13px;font-family:ui-monospace,monospace" aria-label="HTML des Ergebnisses">${esc(buildReport())}</textarea>
+      <div class="row"><button data-x="cp">In die Zwischenablage kopieren</button><span class="sample" data-cp></span></div><p class="sample">Den Text in einen Editor einfügen und als <b>${esc(fname())}</b> speichern.</p>`;
+    $('[data-x=cp]', xo).onclick = async () => { try { await navigator.clipboard.writeText($('textarea', xo).value); $('[data-cp]', xo).textContent = 'Kopiert.'; }
+      catch (e) { $('textarea', xo).select(); $('[data-cp]', xo).textContent = 'Text ist markiert – mit Strg/Cmd + C kopieren.'; } }; };
+  $('[data-x=file]', el).onchange = e => {
+    const f = e.target.files[0]; if (!f) return;
+    const rd = new FileReader();
+    rd.onload = () => {
+      try {
+        const m = String(rd.result).match(/<script type="application\/json" id="ac-state">([\s\S]*?)<\/script>/);
+        if (!m) throw new Error('Keine Ergebnisdaten in der Datei gefunden.');
+        let o; try { o = JSON.parse(m[1]); } catch (x) { throw new Error('Diese Datei ist keine Ergebnis-Datei des Assessment Centre Trainings.'); }
+        if (o.app !== 'assessment-centre-unit2' || !o.S) throw new Error('Diese Datei stammt nicht aus dem Assessment Centre Training.');
+        const when = new Date(o.exported).toLocaleString('de-DE'), nm = (o.S.who || {}).name || 'ohne Namen';
+        io.innerHTML = `<div class="panel">Gefunden: Stand von <b>${esc(nm)}</b>, exportiert am ${esc(when)}.<div class="row"><button class="pri" data-x="imp">Importieren und aktuellen Stand ersetzen</button><button data-x="cancel">Abbrechen</button></div></div>`;
+        $('[data-x=imp]', io).onclick = () => { S = o.S; S.done = S.done || {}; S.txt = S.txt || {}; S.box = S.box || {}; save(); route(); };
+        $('[data-x=cancel]', io).onclick = () => { io.innerHTML = ''; e.target.value = ''; };
+      } catch (err) { io.innerHTML = `<p style="color:var(--bad);font-weight:700">${esc(err.message || 'Die Datei konnte nicht gelesen werden.')}</p>`; }
+    };
+    rd.readAsText(f);
+  };
+  $('[data-x=reset]', el).onclick = ev => { if (ev.target.dataset.sure) { S = { done: {}, txt: {}, box: {} }; save(); VT.topic = null; route(); }
+    else { ev.target.dataset.sure = 1; $('[data-rs]', el).textContent = 'Löscht alle Antworten und den Lernstand. Zum Bestätigen noch einmal klicken.'; } };
+};
 
 /* ---------- router ---------- */
 function route() {
