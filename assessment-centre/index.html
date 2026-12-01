@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Assessment Centre Training</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, practical training desk for vocational students – clear tasks, instant feedback
+   IDEA: an inbox / mail client – every exercise lives in a mail window like the exam
+   PICTURE: the mail window itself (source mail + compose window), the flashcard
+   COLOUR and TYPE: white, ink #101418, warm yellow #ffd84a as the one highlight, slate; Manrope
+   LAYOUT: sticky section row, one column per task, two columns (mail | questions) above 900px */
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#101418);--ink:light-dark(#101418,#e8ecf1);--mute:light-dark(#5b6573,#9aa5b3);
+ --line:light-dark(#dfe3e8,#2a323c);--soft:light-dark(#f4f6f8,#18202a);--card:light-dark(#ffffff,#141b23);
+ --yel:#ffd84a;--yelsoft:light-dark(#fff6cc,#3a3313);--slate:light-dark(#2f3b4a,#c9d3de);
+ --win:light-dark(#2f3b4a,#0b1016);--ok:light-dark(#1d7a46,#5fd296);--oksoft:light-dark(#e3f5ea,#123222);
+ --bad:light-dark(#b3261e,#ff8a80);--badsoft:light-dark(#fbe6e4,#3a1715);--blue:light-dark(#1f4e79,#8ab8e6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,4.4vw,46px);font-weight:800}
+h2{font-size:clamp(24px,3vw,32px);font-weight:800;margin-bottom:6px}
+h3{font-size:18px;font-weight:700;margin:22px 0 8px}
+.band{padding:clamp(22px,3.5vw,48px) max(5vw,16px);max-width:1240px;margin:0 auto}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.tbar{display:flex;align-items:center;gap:12px;max-width:1240px;margin:0 auto;padding-right:max(5vw,16px)}
+.nav{display:flex;gap:4px;overflow-x:auto;padding:8px 0 8px max(5vw,16px);flex:1;scrollbar-width:thin}
+.logo{flex:none;height:40px;width:auto;padding:4px 8px;border-radius:8px;background:#fff}
+@media(max-width:600px){.logo{height:28px}}
+.nav a{flex:none;text-decoration:none;color:var(--mute);font-weight:600;font-size:15px;padding:10px 14px;border-radius:10px;min-height:44px;display:flex;align-items:center;gap:6px}
+.nav a[aria-current=page]{background:var(--yel);color:#101418}
+.nav a .d{width:8px;height:8px;border-radius:50%;background:var(--ok);display:none}
+.nav a.done .d{display:inline-block}
+.lead{color:var(--mute);max-width:70ch;margin:6px 0 18px}
+.sit{background:var(--soft);border-radius:14px;padding:16px 18px;max-width:80ch}
+.sit b{display:block;margin-bottom:4px}
+.two{display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.two{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}.two .stick{position:sticky;top:84px;align-self:start}}
+/* mail window */
+.mail{border:2px solid var(--win);border-radius:12px;overflow:hidden;background:var(--card);box-shadow:0 10px 30px -18px rgba(0,0,0,.35)}
+.mail .bar{background:var(--win);color:#fff;font-weight:700;font-size:14px;padding:8px 12px;display:flex;justify-content:space-between}
+.mail .hd{display:grid;grid-template-columns:86px minmax(0,1fr);border-bottom:1px solid var(--line);font-size:14px}
+.mail .hd span:first-child{background:var(--soft);color:var(--mute);padding:7px 10px;font-weight:600}
+.mail .hd span:last-child,.mail .hd input{padding:7px 10px;overflow-wrap:anywhere}
+.mail .hd input{border:0;font:inherit;font-size:16px;background:transparent;color:var(--ink);width:100%}
+.mail .hd input:focus,.mail textarea:focus{outline:2px solid var(--yel);outline-offset:-2px}
+.mail .bd{padding:16px 18px;font-size:15px}
+.mail .bd p{margin:0 0 10px}
+.mail dl{display:grid;grid-template-columns:120px minmax(0,1fr);gap:2px 10px;margin:0 0 10px}
+.mail dt{font-weight:700}.mail dd{margin:0}
+.mail .sch{display:grid;grid-template-columns:82px minmax(0,1fr);gap:1px 10px;margin:0 0 12px 14px}
+.mail textarea{display:block;width:100%;min-height:340px;border:0;padding:14px 16px;font:16px/1.7 Manrope,sans-serif;resize:vertical;background:repeating-linear-gradient(var(--card) 0 26.2px,var(--line) 26.2px 27.2px);background-attachment:local;color:var(--ink)}
+.mail .foot{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 12px;border-top:1px solid var(--line);flex-wrap:wrap}
+.wc{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
+.wc.good{color:var(--ok);font-weight:700}
+/* controls */
+button,.btn{font:inherit;font-weight:700;font-size:15px;min-height:44px;padding:9px 16px;border-radius:10px;border:1.5px solid var(--slate);background:var(--card);color:var(--ink);cursor:pointer}
+button.pri{background:var(--slate);color:var(--bg);border-color:var(--slate)}
+button.yel{background:var(--yel);border-color:var(--yel);color:#101418}
+button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0}
+textarea.ans{width:100%;min-height:110px;font:16px/1.55 Manrope,sans-serif;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);resize:vertical}
+.q{margin-bottom:22px}
+.q h4{margin:0 0 6px;font-size:16px;display:flex;justify-content:space-between;gap:10px}
+.q h4 small{color:var(--mute);font-weight:600;white-space:nowrap}
+.key{margin-top:8px;background:var(--yelsoft);border-radius:10px;padding:10px 12px;font-size:15px}
+.key label{display:flex;gap:10px;align-items:flex-start;padding:4px 0;cursor:pointer}
+.key input{width:20px;height:20px;flex:none;margin-top:2px;accent-color:var(--slate)}
+.score{font-weight:800;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;background:var(--yel);color:#101418;border-radius:999px;padding:2px 12px;font-weight:800;font-size:14px}
+.list{list-style:none;padding:0;margin:8px 0}
+.list li{padding:6px 0 6px 26px;position:relative}
+.list li::before{content:"";position:absolute;left:6px;top:15px;width:8px;height:8px;border-radius:2px;background:var(--yel)}
+.chk li{padding:7px 0 7px 30px;position:relative;list-style:none}
+.chk li::before{position:absolute;left:4px;font-weight:800}
+.chk li.ok::before{content:"✓";color:var(--ok)}.chk li.warn::before{content:"!";color:var(--bad);left:9px}
+.panel{border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:14px;background:var(--card)}
+.model{white-space:pre-wrap;font-size:15px;background:var(--soft);border-radius:10px;padding:14px;font-style:italic}
+/* ordering & register */
+.chips{display:flex;flex-direction:column;gap:8px}
+.chip{text-align:left;font-weight:500;border:1.5px solid var(--line);background:var(--card)}
+.chip b{color:var(--blue);margin-right:8px}
+.seq{min-height:60px;border:2px dashed var(--line);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:6px}
+.seq .chip.ok{border-color:var(--ok);background:var(--oksoft)}.seq .chip.no{border-color:var(--bad);background:var(--badsoft)}
+.reg{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.reg .b{display:flex;gap:6px}.reg button{min-width:96px;font-size:14px;padding:8px 10px}
+.reg button.ok{background:var(--oksoft);border-color:var(--ok)}.reg button.no{background:var(--badsoft);border-color:var(--bad)}
+.ph{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.ph div{background:var(--yelsoft);border-radius:12px;padding:12px 14px;font-size:15px}
+.ph b{display:block;margin-bottom:4px}
+/* matching */
+.mx{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.mx .col{display:flex;flex-direction:column;gap:8px}
+.mi{display:flex;align-items:center;gap:10px;text-align:left;font-weight:500;border:1.5px solid var(--line);background:var(--card);min-height:48px}
+.mi .tag{flex:none;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--soft);font-weight:800;font-size:14px}
+.mi span:last-child{overflow-wrap:anywhere;hyphens:auto}
+.mi.sel{border-color:var(--slate);box-shadow:0 0 0 3px var(--yel)}
+.mi.paired .tag{background:var(--yel);color:#101418}
+.mi.ok{border-color:var(--ok);background:var(--oksoft)}.mi.no{border-color:var(--bad);background:var(--badsoft)}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button[aria-pressed=true]{background:var(--slate);color:var(--bg)}
+/* vocab trainer */
+.tiles{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+.tile{all:unset;box-sizing:border-box;cursor:pointer;border-radius:16px;padding:16px;min-height:150px;display:flex;flex-direction:column;gap:6px;border:1.5px solid var(--line);background:var(--card);position:relative;overflow:hidden}
+.tile:focus-visible{outline:3px solid var(--yel)}
+.tile .n{font-size:30px;font-weight:800;color:var(--c)}
+.tile .t{font-weight:700;font-size:16px;line-height:1.25}
+.tile .s{font-size:13px;color:var(--mute);margin-top:auto}
+.tile .pb{height:6px;border-radius:3px;background:var(--soft);overflow:hidden}.tile .pb i{display:block;height:100%;background:var(--c)}
+.tile::before{content:"";position:absolute;inset:0 0 auto 0;height:5px;background:var(--c)}
+.vtop{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.tabs{display:flex;gap:2px;border-bottom:2px solid var(--line);overflow-x:auto;margin:10px 0 14px}
+.tabs button{border:0;border-radius:0;background:none;color:var(--mute);border-bottom:3px solid transparent;margin-bottom:-2px;flex:none}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--yel)}
+.cnt{margin-left:auto;font-weight:800;color:var(--blue);font-variant-numeric:tabular-nums}
+.boxes{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:6px 0 14px}
+.boxes button{border-radius:999px;font-size:14px;min-height:38px;padding:6px 14px}
+.b0{--bc:#e0574f}.b1{--bc:#d9a400}.b2{--bc:#2f9a5d}
+.boxes button{border-color:var(--bc);color:var(--bc)}
+.boxes button[aria-pressed=true]{background:var(--bc);color:#fff}
+.stage{max-width:560px;margin:0 auto}
+.fc{width:100%;min-height:230px;border-radius:18px;background:#1e2633;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:24px;border:0;position:relative;text-align:center;box-shadow:0 18px 40px -22px rgba(0,0,0,.6)}
+.fc.back{background:#5d6f9c}
+.fc .w{font-size:clamp(24px,4vw,32px);font-weight:800}
+.fc .ipa{font-family:ui-monospace,monospace;color:#c9d3e6;font-size:16px}
+.fc .hint{position:absolute;bottom:10px;font-size:12px;color:#c9d3e6;font-weight:500}
+.spk{position:absolute;top:12px;right:12px;min-height:40px;padding:6px 10px;background:transparent;border:0;color:#8fb6ff;font-size:20px}
+.navc{display:flex;justify-content:center;align-items:center;gap:16px;margin-top:14px}
+.dark{background:#1e2633;color:#fff;border-radius:16px;padding:20px}
+.dark h4{margin:0 0 12px;font-size:20px}
+.opt{display:block;width:100%;text-align:left;margin:8px 0;background:#334155;color:#fff;border:1.5px solid #3f4c60;font-weight:500}
+.opt.ok{background:#1d7a46;border-color:#5fd296}.opt.no{background:#9d2a22;border-color:#ff8a80}
+.dark input{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1.5px solid #3f4c60;background:#334155;color:#fff;min-height:44px}
+.dark .row button{border-color:#8fb6ff}
+.fb{margin-top:10px;font-weight:700;min-height:24px}.fb.ok{color:#5fd296}.fb.no{color:#ff8a80}
+.pairs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.pairs button{background:#334155;color:#fff;border:1.5px solid #3f4c60;font-weight:500;min-height:52px}
+.pairs button.sel{box-shadow:0 0 0 3px var(--yel)}.pairs button.ok{background:#1d7a46;visibility:hidden}.pairs button.no{background:#9d2a22}
+.timer{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums}
+.timer.low{color:var(--bad)}
+.hero{display:grid;gap:26px;grid-template-columns:minmax(0,1fr);align-items:center}
+@media(min-width:900px){.hero{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.steps{display:grid;gap:10px;margin-top:6px}
+.steps a{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;text-decoration:none;color:var(--ink);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--card)}
+.steps a:hover{border-color:var(--slate)}
+.steps .no{width:44px;height:44px;border-radius:12px;background:var(--yel);color:#101418;display:grid;place-items:center;font-weight:800}
+.steps small{display:block;color:var(--mute)}
+.steps .st{font-size:13px;font-weight:700;color:var(--ok)}
+.sample{font-size:13px;color:var(--mute)}
+@media(prefers-reduced-motion:no-preference){.fc{transition:transform .25s}.fc:active{transform:scale(.985)}}
+@media(max-width:600px){.mail dl{grid-template-columns:minmax(0,1fr)}.mail .sch{grid-template-columns:70px minmax(0,1fr);margin-left:0}.mx{gap:8px}.mi{font-size:14px;padding:8px}.reg{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="top"><div class="tbar"><nav class="nav" id="nav" aria-label="Abschnitte"></nav><img class="logo" alt="Berufskolleg Lehnerstraße" src="data:image/png;base64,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"></div></div>
+<main id="app"></main>
+<script>
+{
+const D = {"med": [{"id": "med1", "title": "Mediation 1 – Eine Einladung verstehen", "situation": "Ihre Mitschülerin Selin Arslan hat sich bei der Northgate Retail Group in Leeds als Retail Assistant Trainee (Auszubildende im Einzelhandel) beworben und eine Einladung zu einem Assessment-Center bekommen. Sie ist sehr aufgeregt und leitet Ihnen die E-Mail weiter, um sicherzustellen, dass sie alles richtig verstanden hat.", "mail": {"from": "hr@northgate-retail.co.uk", "to": "selin.arslan@…de", "subject": "Assessment centre invitation – Retail Assistant Trainee, Ref. No. RA-4471", "salutation": "Dear Ms Arslan,", "intro": "Thank you for your application for our retail assistant traineeship. We are happy to tell you that you have been selected for the next step of our recruitment process: our assessment centre.", "details": [["Date & Time:", "Monday, 8 February 2027 | 9:00 a.m. to 3:00 p.m."], ["Place:", "Northgate Retail Group, Training Centre (ground floor), 12 Park Row, Leeds LS1 5HD"]], "schedule": [["9:00 a.m.", "Welcome and tour of our flagship store"], ["10:00 a.m.", "Written test (maths and English)"], ["11:30 a.m.", "Group task: designing a shop window as a team"], ["12:30 p.m.", "Lunch break (sandwiches and drinks are provided)"], ["1:15 p.m.", "Role play: helping a customer who wants to return a product"], ["2:15 p.m.", "Personal interview"]], "outro": ["Please bring a valid photo ID, your CV and a calculator. Please wear smart clothes and comfortable shoes, as you will be on your feet during the store tour.", "Please reply by 1 February 2027 to confirm your place. If you need help with your travel costs, please let us know. We look forward to meeting you."], "close": "Kind regards", "sig": ["Daniel Okafor", "Recruitment Officer | Northgate Retail Group | Tel. +44 113 496 0158"]}, "questions": [{"q": "Wann und wo genau findet das Assessment-Center statt?", "pts": 5, "key": ["Montag, 8. Februar 2027", "von 9:00 bis 15:00 Uhr", "bei der Northgate Retail Group im Trainingszentrum", "im Erdgeschoss", "Adresse: 12 Park Row, Leeds"]}, {"q": "Wie läuft der Tag ab? Was erwartet mich dort?", "pts": 5, "max_note": "je 1 P., max. 5", "key": ["Begrüßung und Führung durch die Hauptfiliale (Flagship Store)", "schriftlicher Test (Mathe und Englisch)", "Gruppenaufgabe: im Team ein Schaufenster gestalten", "Mittagspause (Sandwiches und Getränke werden gestellt)", "Rollenspiel: einem Kunden helfen, der ein Produkt zurückgeben möchte", "persönliches Vorstellungsgespräch"]}, {"q": "Was muss ich mitbringen und worauf muss ich außerdem achten?", "pts": 5, "key": ["gültigen Lichtbildausweis mitbringen", "Lebenslauf und Taschenrechner mitbringen", "ordentliche (schicke) Kleidung tragen", "bequeme Schuhe, weil man bei der Führung viel steht/läuft", "bis 1. Februar 2027 die Teilnahme bestätigen (Hilfe bei Fahrtkosten möglich)"]}]}, {"id": "med2", "title": "Mediation 2 – Probeklausur", "situation": "Ihr Bekannter Lukas Wagner hat sich beim St Luke's Hospital in Cardiff als Trainee Administrative Assistant (Auszubildender Kaufmann im Gesundheitswesen) beworben. Er war schon zu einem Assessment-Center eingeladen, hat aber nun eine neue E-Mail bekommen. Er bittet Sie um Hilfe.", "mail": {"from": "recruitment@stlukes-hospital.nhs.uk", "to": "lukas.wagner@…de", "subject": "Change of date: Assessment centre, Ref. No. AA-0937", "salutation": "Dear Mr Wagner,", "intro": "Unfortunately, we have to change the date of our assessment centre because of building work in our main building. We are sorry for any inconvenience. Please find the new details below.", "details": [["New date & time:", "Wednesday, 24 March 2027 | 8:45 a.m. to 2:30 p.m."], ["New place:", "Education Centre, Building C (1st floor), St Luke's Hospital, Heath Road, Cardiff CF14 4XW"]], "schedule": [["8:45 a.m.", "Welcome by the head of administration"], ["9:15 a.m.", "Computer test (typing and spreadsheets)"], ["10:30 a.m.", "Group task: organising the appointments for a busy ward"], ["12:00 p.m.", "Lunch in the staff canteen"], ["12:45 p.m.", "Role play: answering a phone call from a worried patient"], ["1:45 p.m.", "Personal interview"]], "outro": ["Please bring a valid photo ID and a copy of your school leaving certificate. You may also bring a list of questions you would like to ask us. Please note that mobile phones must be switched off during all tasks.", "There is no parking for visitors at the moment, so we recommend taking bus number 12 from Cardiff Central Station. Please collect your visitor badge at the main reception before 8:30 a.m.", "Please confirm by 15 March 2027 that you can come on the new date."], "close": "Best regards", "sig": ["Hannah Price", "Recruitment Team | St Luke's Hospital | Tel. +44 29 2018 0441"]}, "questions": [{"q": "Was hat sich geändert, und wann und wo findet das Assessment-Center jetzt statt?", "pts": 5, "key": ["Termin wurde wegen Bauarbeiten im Hauptgebäude verschoben", "neuer Termin: Mittwoch, 24. März 2027", "von 8:45 bis 14:30 Uhr", "Bildungszentrum, Gebäude C, 1. Stock", "St Luke's Hospital, Heath Road, Cardiff"]}, {"q": "Wie läuft der Tag ab?", "pts": 5, "max_note": "je 1 P., max. 5", "key": ["Begrüßung durch die Verwaltungsleitung", "Computertest (Tippen/Maschinenschreiben und Tabellenkalkulation)", "Gruppenaufgabe: Termine für eine stark ausgelastete Station organisieren", "Mittagessen in der Mitarbeiterkantine", "Rollenspiel: Anruf eines besorgten Patienten annehmen", "persönliches Vorstellungsgespräch"]}, {"q": "Was muss ich mitbringen, und was muss ich bei der Anreise beachten?", "pts": 5, "key": ["gültigen Lichtbildausweis und Kopie des Schulabschlusszeugnisses mitbringen", "eigene Fragen auf einer Liste mitbringen (freiwillig); Handy während aller Aufgaben ausschalten", "keine Besucherparkplätze – mit dem Bus Nr. 12 ab Cardiff Central Station fahren", "Besucherausweis vor 8:30 Uhr am Hauptempfang abholen", "bis 15. März 2027 bestätigen, dass er am neuen Termin kommen kann"]}]}], "reply": [{"id": "reply1", "title": "Antwortschreiben 1 – mit Hilfen", "task": "Selin bittet Sie, ihr bei der Antwort zu helfen. Schreiben Sie in ihrem Namen eine normgerechte E-Mail auf Englisch an Daniel Okafor (ca. 120–150 Wörter). Berücksichtigen Sie folgende Punkte:", "points": ["für die Einladung danken und die Teilnahme bestätigen", "sich kurz vorstellen: Schulabschluss im Sommer, Praktikum in einem Modegeschäft", "fragen, ob Fahrtkosten erstattet werden können (Anreise mit dem Zug)", "fragen, ob beim Test der Taschenrechner im Handy benutzt werden darf", "Vorfreude auf das Treffen ausdrücken"], "to": "hr@northgate-retail.co.uk", "ref": "RA-4471", "recipient": "Daniel Okafor", "model": ["From: selin.arslan@…de", "To: hr@northgate-retail.co.uk", "Subject: Re: Assessment centre invitation – Retail Assistant Trainee, Ref. No. RA-4471", "", "Dear Mr Okafor,", "", "Thank you very much for inviting me to your assessment centre. I am happy to confirm that I will attend on 8 February 2027.", "", "I will finish school this summer, and I did an internship in a fashion shop last year, where I really enjoyed helping customers.", "", "I would also like to ask two questions. As I will travel to Leeds by train, could you please let me know whether you can pay back my travel costs? Furthermore, may I use the calculator on my mobile phone during the test, or do I need a separate calculator?", "", "I am looking forward to meeting you in person.", "", "Kind regards", "Selin Arslan"]}, {"id": "reply2", "title": "Antwortschreiben 2 – Probeklausur", "task": "Lukas bittet Sie, ihm bei der Antwort zu helfen. Schreiben Sie in seinem Namen eine normgerechte E-Mail auf Englisch an Hannah Price (ca. 120–150 Wörter).", "points": [], "to": "recruitment@stlukes-hospital.nhs.uk", "ref": "AA-0937", "recipient": "Hannah Price", "model": ["From: lukas.wagner@…de", "To: recruitment@stlukes-hospital.nhs.uk", "Subject: Re: Change of date: Assessment centre, Ref. No. AA-0937", "", "Dear Ms Price,", "", "Thank you for your email and for letting me know about the new date. I am happy to confirm that I can come to the assessment centre on 24 March 2027.", "", "I will take bus number 12 from Cardiff Central Station and collect my visitor badge at the main reception before 8:30 a.m. I will also bring my photo ID and a copy of my school leaving certificate.", "", "I have one question: is it necessary to bring my own headset for the phone role play, or will you provide one?", "", "I am looking forward to meeting you and the team.", "", "Best regards", "Lukas Wagner"]}], "check": {"Inhalt": ["Ich bedanke mich für die Einladung / die Information.", "Ich bestätige die Teilnahme (mit Datum).", "Ich gehe auf Details der Einladung ein.", "Ich stelle mindestens eine sinnvolle Rückfrage.", "Ich schließe mit Vorfreude auf das Treffen."], "Form": ["Mailkopf vollständig: From, To, Subject", "Betreff mit Bezug (Re: …) und Referenznummer", "Anrede: Dear Mr/Ms + Nachname + Komma", "Absätze: Anlass – Hauptteil – Schluss", "Grußformel (Kind regards / Best regards) + vollständiger Name"], "Sprache": ["formelle Sprache: keine Kurzformen wie I'm, can't, gonna", "höfliche Fragen: Could you please …? / I would like to know …", "ca. 120–150 Wörter"]}, "order": {"parts": [["Betreff", "Subject: Re: Invitation to assessment centre, Ref. No. 5520"], ["Anrede", "Dear Mr Patel,"], ["Anlass / Dank", "Thank you very much for your email and the invitation to your assessment centre."], ["Bestätigung", "I am happy to confirm that I will attend on 3 March 2027 at 9 a.m."], ["Rückfrage", "Could you please tell me whether there is a car park near your office?"], ["Schlusssatz", "I am looking forward to meeting you in person."], ["Grußformel", "Kind regards"], ["Name", "Mia Hoffmann"]], "shuffle": [5, 2, 7, 0, 4, 1, 6, 3]}, "register": [["Dear Ms Carter,", true], ["Hi Emily!", false], ["Thank you for your email of 3 January.", true], ["Thanks a lot!!!", false], ["I am writing to confirm my place at the assessment centre.", true], ["See you soon!", false], ["I look forward to meeting you.", true], ["Cheers, Jonas", false], ["Could you please let me know whether lunch is provided?", true], ["Is there food or what?", false], ["Kind regards", true], ["I'm gonna be there.", false]], "phrases": [["Anrede", ["Dear Mr Smith, / Dear Ms Smith,", "Dear Sir or Madam, (Name unbekannt)"]], ["Anlass / Dank", ["Thank you for your email of …", "Thank you very much for inviting me to …", "Thank you for letting me know about …"]], ["Bestätigung", ["I am happy to confirm that I will attend on …", "I would be pleased to attend …", "I can confirm that I can come on the new date."]], ["Rückfragen", ["Could you please tell me whether …?", "I would like to know if …", "Is it possible to …?", "Would you mind telling me …?"]], ["Informationen geben", ["I would like to let you know that …", "I will travel by …", "Please note that I am a vegetarian."]], ["Schluss", ["I am looking forward to meeting you (in person).", "I look forward to hearing from you.", "If you need any further information, please do not hesitate to contact me."]], ["Grußformel", ["Kind regards / Best regards", "Yours sincerely (Name bekannt) / Yours faithfully (Name unbekannt)"]]], "match": [{"id": "A", "title": "Working conditions", "en": ["shift work", "night shift", "annual leave", "insurance plan", "in-house gym", "gender pay gap", "supportive", "hazardous", "to work overtime", "average salary"], "de": ["Jahresurlaub", "geschlechtsspezifisches Lohngefälle", "Schichtarbeit", "unterstützend", "Probezeit", "betriebseigenes Fitnessstudio", "Nachtschicht", "Versicherungsplan", "Durchschnittsgehalt", "Kündigungsfrist", "Überstunden machen", "gesundheitsgefährdend"], "key": ["C", "G", "A", "H", "F", "B", "D", "L", "K", "I"], "distract": ["E", "J"]}, {"id": "B", "title": "Forms of employment", "en": ["apprenticeship", "internship", "employer", "employee", "supervisor", "part-time", "to be self-employed", "family business", "unemployment", "to be retired"], "de": ["Familienunternehmen", "im Ruhestand sein", "Teilzeit", "Gewerkschaft", "Arbeitgeber/in", "Arbeitslosigkeit", "Arbeitnehmer/in", "selbstständig sein", "Bewerbungsgespräch", "Ausbildung (Lehre)", "Praktikum", "Vorgesetzte/r"], "key": ["J", "K", "E", "G", "L", "C", "H", "A", "F", "B"], "distract": ["D", "I"]}, {"id": "C", "title": "Workplaces, departments and jobs", "en": ["building site", "open-plan office", "nursery", "doctor's surgery", "production line", "receptionist", "warehouse worker", "human resources", "shop assistant", "forklift operator"], "de": ["Buchhaltung", "Kindertagesstätte", "Lieferant/in", "Personalabteilung", "Großraumbüro", "Arztpraxis", "Lagerarbeiter/in", "Baustelle", "Verkäufer/in", "Empfangsmitarbeiter/in", "Fließband", "Gabelstaplerfahrer/in"], "key": ["H", "E", "B", "F", "K", "J", "G", "D", "I", "L"], "distract": ["A", "C"]}], "vocab": [{"id": "V7", "title": "Workplaces and workspaces", "words": [{"en": "lorry", "de": "Lkw", "ipa": "ˈlɒri"}, {"en": "airplane", "de": "Flugzeug", "ipa": "ˈeəpleɪn"}, {"en": "workshop", "de": "Werkstatt", "ipa": "ˈwɜːkʃɒp"}, {"en": "garage", "de": "Autowerkstatt", "ipa": "ˈɡærɑːʒ"}, {"en": "factory building", "de": "Fabrikgebäude", "ipa": "ˈfæktəri ˈbɪldɪŋ"}, {"en": "production line", "de": "Fließband, Produktionslinie", "ipa": "prəˈdʌkʃn laɪn"}, {"en": "building site", "de": "Baustelle", "ipa": "ˈbɪldɪŋ saɪt"}, {"en": "office", "de": "Büro", "ipa": "ˈɒfɪs"}, {"en": "open-plan office", "de": "Großraumbüro", "ipa": "ˌəʊpən plæn ˈɒfɪs"}, {"en": "private office", "de": "Einzelbüro", "ipa": "ˌpraɪvət ˈɒfɪs"}, {"en": "cubicle", "de": "abgetrennter Arbeitsplatz", "ipa": "ˈkjuːbɪkl"}, {"en": "office pod", "de": "Bürokabine", "ipa": "ˈɒfɪs pɒd"}, {"en": "working lounge", "de": "Arbeitslounge", "ipa": "ˈwɜːkɪŋ laʊndʒ"}, {"en": "meeting room", "de": "Besprechungsraum", "ipa": "ˈmiːtɪŋ ruːm"}, {"en": "home office", "de": "Homeoffice", "ipa": "ˌhəʊm ˈɒfɪs"}, {"en": "salon", "de": "Salon", "ipa": "ˈsælɒn"}, {"en": "bakery", "de": "Bäckerei", "ipa": "ˈbeɪkəri"}, {"en": "kitchen", "de": "Küche", "ipa": "ˈkɪtʃɪn"}, {"en": "old people's home", "de": "Altenheim", "ipa": "ˌəʊld ˈpiːplz həʊm"}, {"en": "nursery", "de": "Kindertagesstätte", "ipa": "ˈnɜːsəri"}, {"en": "hospital", "de": "Krankenhaus", "ipa": "ˈhɒspɪtl"}, {"en": "doctor's surgery", "de": "Arztpraxis", "ipa": "ˈdɒktəz ˈsɜːdʒəri"}, {"en": "laboratory", "de": "Labor", "ipa": "ləˈbɒrətri"}]}, {"id": "V8", "title": "Departments and jobs", "words": [{"en": "IT department", "de": "IT-Abteilung", "ipa": "ˌaɪ ˈtiː dɪˈpɑːtmənt"}, {"en": "service technician", "de": "Servicetechniker/in", "ipa": "ˈsɜːvɪs tekˈnɪʃn"}, {"en": "programmer", "de": "Programmierer/in", "ipa": "ˈprəʊɡræmə"}, {"en": "IT specialist", "de": "IT-Fachkraft", "ipa": "ˌaɪ ˈtiː ˈspeʃəlɪst"}, {"en": "sales and marketing", "de": "Vertrieb und Marketing", "ipa": "ˈseɪlz ən ˈmɑːkɪtɪŋ"}, {"en": "sales representative", "de": "Vertriebsmitarbeiter/in", "ipa": "ˈseɪlz ˌreprɪˈzentətɪv"}, {"en": "marketing manager", "de": "Marketingleiter/in", "ipa": "ˈmɑːkɪtɪŋ ˈmænɪdʒə"}, {"en": "social media manager", "de": "Social-Media-Manager/in", "ipa": "ˈsəʊʃl ˈmiːdiə ˈmænɪdʒə"}, {"en": "media designer", "de": "Mediengestalter/in", "ipa": "ˈmiːdiə dɪˈzaɪnə"}, {"en": "e-commerce assistant", "de": "Kaufmann/-frau im E-Commerce", "ipa": "ˈiː ˌkɒmɜːs əˈsɪstənt"}, {"en": "customer services", "de": "Kundendienst", "ipa": "ˈkʌstəmə ˈsɜːvɪsɪz"}, {"en": "call centre agent", "de": "Callcenter-Agent/in", "ipa": "ˈkɔːl sentə ˈeɪdʒənt"}, {"en": "receptionist", "de": "Empfangsmitarbeiter/in", "ipa": "rɪˈsepʃənɪst"}, {"en": "technical support assistant", "de": "Mitarbeiter/in im technischen Support", "ipa": "ˈteknɪkl səˈpɔːt əˈsɪstənt"}, {"en": "administration", "de": "Verwaltung", "ipa": "ədˌmɪnɪˈstreɪʃn"}, {"en": "administrative assistant", "de": "Verwaltungsangestellte/r", "ipa": "ədˈmɪnɪstrətɪv əˈsɪstənt"}, {"en": "sewer", "de": "Näher/in", "ipa": "ˈsəʊə"}, {"en": "tailor", "de": "Schneider/in", "ipa": "ˈteɪlə"}, {"en": "designer", "de": "Designer/in", "ipa": "dɪˈzaɪnə"}, {"en": "shop assistant", "de": "Verkäufer/in", "ipa": "ˈʃɒp əˈsɪstənt"}, {"en": "store manager", "de": "Filialleiter/in", "ipa": "ˈstɔː ˈmænɪdʒə"}, {"en": "retail assistant", "de": "Kaufmann/-frau im Einzelhandel", "ipa": "ˈriːteɪl əˈsɪstənt"}, {"en": "research and development", "de": "Forschung und Entwicklung", "ipa": "rɪˈsɜːtʃ ən dɪˈveləpmənt"}, {"en": "laboratory technician", "de": "Laborant/in", "ipa": "ləˈbɒrətri tekˈnɪʃn"}, {"en": "cafeteria", "de": "Cafeteria, Kantine", "ipa": "ˌkæfəˈtɪəriə"}, {"en": "kitchen helper", "de": "Küchenhilfe", "ipa": "ˈkɪtʃɪn ˈhelpə"}, {"en": "cook", "de": "Koch/Köchin", "ipa": "kʊk"}, {"en": "human resources", "de": "Personalabteilung", "ipa": "ˌhjuːmən rɪˈzɔːsɪz"}, {"en": "HR manager", "de": "Personalleiter/in", "ipa": "ˌeɪtʃ ˈɑː ˈmænɪdʒə"}, {"en": "packaging and delivery", "de": "Verpackung und Versand", "ipa": "ˈpækɪdʒɪŋ ən dɪˈlɪvəri"}, {"en": "warehouse worker", "de": "Lagerarbeiter/in", "ipa": "ˈweəhaʊs ˈwɜːkə"}, {"en": "packer", "de": "Packer/in", "ipa": "ˈpækə"}, {"en": "machine operator", "de": "Maschinenführer/in", "ipa": "məˈʃiːn ˈɒpəreɪtə"}, {"en": "forklift operator", "de": "Gabelstaplerfahrer/in", "ipa": "ˈfɔːklɪft ˈɒpəreɪtə"}, {"en": "production worker", "de": "Produktionsmitarbeiter/in", "ipa": "prəˈdʌkʃn ˈwɜːkə"}, {"en": "mechanic", "de": "Mechaniker/in", "ipa": "məˈkænɪk"}, {"en": "carpenter", "de": "Tischler/in, Zimmerer/Zimmerin", "ipa": "ˈkɑːpəntə"}]}, {"id": "V9", "title": "Giving a company tour", "words": [{"en": "Welcome to …", "de": "Willkommen bei …", "ipa": ""}, {"en": "We'll start the tour with …", "de": "Wir beginnen die Führung mit …", "ipa": ""}, {"en": "This is the … department.", "de": "Das ist die …-Abteilung.", "ipa": ""}, {"en": "This department is responsible for …", "de": "Diese Abteilung ist zuständig für …", "ipa": ""}, {"en": "Follow me, please.", "de": "Folgen Sie mir bitte.", "ipa": ""}, {"en": "On your left, you can see …", "de": "Links sehen Sie …", "ipa": ""}, {"en": "to take the lift", "de": "den Aufzug nehmen", "ipa": "teɪk ðə lɪft"}, {"en": "to go upstairs", "de": "nach oben gehen", "ipa": "ɡəʊ ˌʌpˈsteəz"}, {"en": "Thank you for joining the tour.", "de": "Danke für die Teilnahme an der Führung.", "ipa": ""}]}, {"id": "V10", "title": "Forms of employment", "words": [{"en": "start-up company", "de": "Start-up-Unternehmen", "ipa": "ˈstɑːt ʌp ˈkʌmpəni"}, {"en": "family business", "de": "Familienunternehmen", "ipa": "ˈfæməli ˈbɪznəs"}, {"en": "international company", "de": "international tätiges Unternehmen", "ipa": "ˌɪntəˈnæʃnəl ˈkʌmpəni"}, {"en": "major corporation", "de": "Großkonzern", "ipa": "ˈmeɪdʒə ˌkɔːpəˈreɪʃn"}, {"en": "small business", "de": "Kleinunternehmen", "ipa": "smɔːl ˈbɪznəs"}, {"en": "employer", "de": "Arbeitgeber/in", "ipa": "ɪmˈplɔɪə"}, {"en": "employee", "de": "Arbeitnehmer/in, Angestellte/r", "ipa": "ɪmˈplɔɪiː"}, {"en": "staff", "de": "Personal, Belegschaft", "ipa": "stɑːf"}, {"en": "colleague", "de": "Kollege/Kollegin", "ipa": "ˈkɒliːɡ"}, {"en": "co-worker", "de": "Mitarbeiter/in", "ipa": "ˈkəʊ ˌwɜːkə"}, {"en": "team member", "de": "Teammitglied", "ipa": "ˈtiːm ˌmembə"}, {"en": "boss", "de": "Chef/in", "ipa": "bɒs"}, {"en": "manager", "de": "Leiter/in, Manager/in", "ipa": "ˈmænɪdʒə"}, {"en": "supervisor", "de": "Vorgesetzte/r", "ipa": "ˈsuːpəvaɪzə"}, {"en": "to be self-employed", "de": "selbstständig sein", "ipa": "ˌself ɪmˈplɔɪd"}, {"en": "freelancer", "de": "Freiberufler/in", "ipa": "ˈfriːlɑːnsə"}, {"en": "full-time", "de": "Vollzeit", "ipa": "ˌfʊl ˈtaɪm"}, {"en": "part-time", "de": "Teilzeit", "ipa": "ˌpɑːt ˈtaɪm"}, {"en": "flex-time", "de": "Gleitzeit", "ipa": "ˈfleks taɪm"}, {"en": "apprenticeship", "de": "Ausbildung (Lehre)", "ipa": "əˈprentɪʃɪp"}, {"en": "apprentice", "de": "Auszubildende/r (Lehrling)", "ipa": "əˈprentɪs"}, {"en": "traineeship", "de": "Traineeprogramm", "ipa": "ˌtreɪˈniːʃɪp"}, {"en": "trainee", "de": "Trainee, Auszubildende/r", "ipa": "ˌtreɪˈniː"}, {"en": "internship", "de": "Praktikum", "ipa": "ˈɪntɜːnʃɪp"}, {"en": "intern", "de": "Praktikant/in", "ipa": "ˈɪntɜːn"}, {"en": "unemployed", "de": "arbeitslos", "ipa": "ˌʌnɪmˈplɔɪd"}, {"en": "unemployment", "de": "Arbeitslosigkeit", "ipa": "ˌʌnɪmˈplɔɪmənt"}, {"en": "to be between jobs", "de": "gerade auf Jobsuche sein", "ipa": "bɪˈtwiːn dʒɒbz"}, {"en": "business owner", "de": "Geschäftsinhaber/in", "ipa": "ˈbɪznəs ˈəʊnə"}, {"en": "to start a business", "de": "ein Unternehmen gründen", "ipa": "stɑːt ə ˈbɪznəs"}, {"en": "to run a business", "de": "ein Unternehmen führen", "ipa": "rʌn ə ˈbɪznəs"}, {"en": "to own a business", "de": "ein Unternehmen besitzen", "ipa": "əʊn ə ˈbɪznəs"}, {"en": "to be retired", "de": "im Ruhestand sein", "ipa": "rɪˈtaɪəd"}, {"en": "retirement", "de": "Ruhestand, Rente", "ipa": "rɪˈtaɪəmənt"}]}, {"id": "V11", "title": "Working conditions", "words": [{"en": "salary", "de": "Gehalt", "ipa": "ˈsæləri"}, {"en": "fair", "de": "gerecht, fair", "ipa": "feə"}, {"en": "unfair", "de": "ungerecht", "ipa": "ˌʌnˈfeə"}, {"en": "transparent", "de": "transparent, nachvollziehbar", "ipa": "trænsˈpærənt"}, {"en": "average", "de": "durchschnittlich", "ipa": "ˈævərɪdʒ"}, {"en": "gender pay gap", "de": "geschlechtsspezifisches Lohngefälle", "ipa": "ˈdʒendə ˈpeɪ ɡæp"}, {"en": "inequality", "de": "Ungleichheit", "ipa": "ˌɪnɪˈkwɒləti"}, {"en": "benefits", "de": "Arbeitgeberleistungen", "ipa": "ˈbenɪfɪts"}, {"en": "canteen", "de": "Kantine", "ipa": "kænˈtiːn"}, {"en": "holidays", "de": "Urlaub", "ipa": "ˈhɒlədeɪz"}, {"en": "annual leave", "de": "Jahresurlaub", "ipa": "ˈænjuəl liːv"}, {"en": "vacation days", "de": "Urlaubstage", "ipa": "vəˈkeɪʃn deɪz"}, {"en": "paid", "de": "bezahlt", "ipa": "peɪd"}, {"en": "unpaid", "de": "unbezahlt", "ipa": "ˌʌnˈpeɪd"}, {"en": "parental leave", "de": "Elternzeit", "ipa": "pəˈrentl liːv"}, {"en": "career opportunities", "de": "Karrierechancen", "ipa": "kəˈrɪə ˌɒpəˈtjuːnətiz"}, {"en": "seminar", "de": "Seminar", "ipa": "ˈsemɪnɑː"}, {"en": "to advance", "de": "aufsteigen, vorankommen", "ipa": "ədˈvɑːns"}, {"en": "career", "de": "Karriere, Laufbahn", "ipa": "kəˈrɪə"}, {"en": "in-house gym", "de": "betriebseigenes Fitnessstudio", "ipa": "ˌɪn haʊs ˈdʒɪm"}, {"en": "insurance plan", "de": "Versicherungsplan", "ipa": "ɪnˈʃʊərəns plæn"}, {"en": "childcare", "de": "Kinderbetreuung", "ipa": "ˈtʃaɪldkeə"}, {"en": "atmosphere", "de": "Arbeitsklima, Atmosphäre", "ipa": "ˈætməsfɪə"}, {"en": "friendly", "de": "freundlich", "ipa": "ˈfrendli"}, {"en": "unfriendly", "de": "unfreundlich", "ipa": "ʌnˈfrendli"}, {"en": "informal", "de": "locker, informell", "ipa": "ɪnˈfɔːml"}, {"en": "formal", "de": "förmlich, formell", "ipa": "ˈfɔːml"}, {"en": "stressful", "de": "stressig", "ipa": "ˈstresfl"}, {"en": "relaxed", "de": "entspannt", "ipa": "rɪˈlækst"}, {"en": "competitive", "de": "konkurrenzbetont", "ipa": "kəmˈpetətɪv"}, {"en": "supportive", "de": "unterstützend", "ipa": "səˈpɔːtɪv"}, {"en": "hazardous", "de": "gesundheitsgefährdend", "ipa": "ˈhæzədəs"}, {"en": "dangerous", "de": "gefährlich", "ipa": "ˈdeɪndʒərəs"}, {"en": "working hours", "de": "Arbeitszeit", "ipa": "ˈwɜːkɪŋ aʊəz"}, {"en": "schedule", "de": "Zeitplan, Dienstplan", "ipa": "ˈʃedjuːl"}, {"en": "to work overtime", "de": "Überstunden machen", "ipa": "wɜːk ˈəʊvətaɪm"}, {"en": "regular", "de": "regelmäßig", "ipa": "ˈreɡjələ"}, {"en": "irregular", "de": "unregelmäßig", "ipa": "ɪˈreɡjələ"}, {"en": "flexible", "de": "flexibel", "ipa": "ˈfleksəbl"}, {"en": "an eight-hour day", "de": "ein Achtstundentag", "ipa": "ən ˌeɪt aʊə ˈdeɪ"}, {"en": "a forty-hour week", "de": "eine 40-Stunden-Woche", "ipa": "ə ˌfɔːti aʊə ˈwiːk"}, {"en": "shift work", "de": "Schichtarbeit", "ipa": "ˈʃɪft wɜːk"}, {"en": "to work shifts", "de": "Schicht arbeiten", "ipa": "wɜːk ʃɪfts"}, {"en": "night shift", "de": "Nachtschicht", "ipa": "ˈnaɪt ʃɪft"}, {"en": "workload", "de": "Arbeitsbelastung", "ipa": "ˈwɜːkləʊd"}, {"en": "work-from-home options", "de": "Möglichkeiten zur Heimarbeit", "ipa": "ˌwɜːk frəm ˈhəʊm ˈɒpʃnz"}]}]};
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY = 'acTrainUnit2';
+let S = {};
+try { S = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { S = {}; }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+S.done = S.done || {}; S.txt = S.txt || {}; S.box = S.box || {};
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const markDone = id => { S.done[id] = true; save(); renderNav(); };
+
+const SECTIONS = [
+  ['start', 'Start'], ['mediation-1', 'Mediation 1'], ['bausteine', 'E-Mail-Bausteine'], ['antwort-1', 'Antwort 1'],
+  ['matching', 'Matching'], ['probeklausur', 'Probeklausur'], ['vokabeln', 'Vokabeltrainer']];
+const cur = () => { const h = location.hash.slice(1); return SECTIONS.some(s => s[0] === h) ? h : 'start'; };
+function renderNav() {
+  $('#nav').innerHTML = SECTIONS.map(([id, t]) =>
+    `<a href="#${id}" class="${S.done[id] ? 'done' : ''}" ${cur() === id ? 'aria-current="page"' : ''}><span class="d"></span>${t}</a>`).join('');
+}
+
+/* ---------- shared renderers ---------- */
+function sourceMail(m) {
+  return `<div class="mail" role="figure" aria-label="E-Mail"><div class="bar"><span>Message</span><span aria-hidden="true">✕</span></div>
+  <div class="hd"><span>From:</span><span>${esc(m.from)}</span></div>
+  <div class="hd"><span>To:</span><span>${esc(m.to)}</span></div>
+  <div class="hd"><span>Subject:</span><span>${esc(m.subject)}</span></div>
+  <div class="bd"><p>${esc(m.salutation)}</p><p>${esc(m.intro)}</p>
+  <dl>${m.details.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}<dt>Schedule:</dt><dd></dd></dl>
+  <div class="sch">${m.schedule.map(([a, b]) => `<span>${esc(a)}</span><span>${esc(b)}</span>`).join('')}</div>
+  ${m.outro.map(t => `<p>${esc(t)}</p>`).join('')}<p>${esc(m.close)}<br>${esc(m.sig[0])}<br><span style="color:var(--mute);font-size:14px">${esc(m.sig[1])}</span></p></div></div>`;
+}
+function mediation(med, sid) {
+  const qs = med.questions.map((q, i) => {
+    const k = `${med.id}-q${i}`;
+    return `<div class="q"><h4><span>${i + 1}. ${esc(q.q)}</span><small>${q.pts} P.</small></h4>
+      <textarea class="ans" data-k="${k}" aria-label="Antwort zu Frage ${i + 1}" placeholder="Antwort auf Deutsch in ganzen Sätzen …">${esc(S.txt[k] || '')}</textarea>
+      <div class="key" data-key="${i}" hidden><b>Erwartungshorizont</b> – haken Sie ab, was Sie genannt haben${q.max_note ? ' (' + esc(q.max_note) + ')' : ''}:
+      ${q.key.map((t, j) => `<label><input type="checkbox" data-q="${i}" data-j="${j}" ${S.txt[k + '-c' + j] ? 'checked' : ''}><span>${esc(t)}</span></label>`).join('')}</div></div>`;
+  }).join('');
+  return `<div class="sit"><b>Situation</b>${esc(med.situation)}</div>
+  <div class="two" style="margin-top:22px"><div class="stick">${sourceMail(med.mail)}</div>
+  <div><h3 style="margin-top:0">Beantworten Sie die Fragen auf Deutsch.</h3>
+  <p class="lead" style="margin-top:0">Geben Sie die wichtigen Informationen sinngemäß wieder – nicht Wort für Wort übersetzen.</p>
+  ${qs}<div class="row"><button class="yel" data-act="reveal">Lösung zeigen &amp; selbst bewerten</button>
+  <span class="score" data-score hidden></span></div></div></div>`;
+}
+function bindMediation(root, med, sid) {
+  root.querySelectorAll('textarea.ans').forEach(t => t.addEventListener('input', () => { S.txt[t.dataset.k] = t.value; save(); }));
+  const upd = () => {
+    let tot = 0, max = 0;
+    med.questions.forEach((q, i) => { const n = root.querySelectorAll(`input[data-q="${i}"]:checked`).length; tot += Math.min(n, q.pts); max += q.pts; });
+    const el = root.querySelector('[data-score]'); el.hidden = false; el.textContent = `Ihre Punkte: ${tot} / ${max}`;
+  };
+  root.querySelectorAll('.key input').forEach(c => c.addEventListener('change', () => {
+    S.txt[`${med.id}-q${c.dataset.q}-c${c.dataset.j}`] = c.checked; save(); upd(); }));
+  root.querySelector('[data-act=reveal]').addEventListener('click', () => {
+    root.querySelectorAll('.key').forEach(k => k.hidden = false); upd(); markDone(sid); });
+}
+
+function compose(rep, sid) {
+  const k = rep.id;
+  const v = f => esc(S.txt[k + f] || '');
+  return `<div class="mail"><div class="bar"><span>New Message</span><span aria-hidden="true">–  □  ✕</span></div>
+   <label class="hd"><span>From:</span><input data-f="from" value="${v('from')}" autocomplete="off"></label>
+   <label class="hd"><span>To:</span><input data-f="to" value="${v('to')}" autocomplete="off"></label>
+   <label class="hd"><span>Subject:</span><input data-f="subject" value="${v('subject')}" autocomplete="off"></label>
+   <textarea data-f="body" aria-label="Text der E-Mail" spellcheck="false">${v('body')}</textarea>
+   <div class="foot"><span class="wc" data-wc>0 Wörter</span><span class="sample">Entwurf wird in diesem Browser gespeichert</span></div></div>
+   <div class="row"><button class="pri" data-act="check">Form-Check</button><button data-act="list">Checkliste</button>
+   <button data-act="model">Musterlösung</button><button data-act="copy">Text kopieren</button><button data-act="clear">Leeren</button></div>
+   <div data-out></div>`;
+}
+function bindCompose(root, rep, sid) {
+  const k = rep.id, get = f => root.querySelector(`[data-f=${f}]`).value;
+  const wc = () => { const n = (get('body').match(/[A-Za-zÀ-ÿ0-9'’-]+/g) || []).length; const el = root.querySelector('[data-wc]');
+    el.textContent = `${n} Wörter (Ziel: 120–150)`; el.className = 'wc' + (n >= 120 && n <= 150 ? ' good' : ''); return n; };
+  root.querySelectorAll('[data-f]').forEach(i => i.addEventListener('input', () => { S.txt[k + i.dataset.f] = i.value; save(); if (i.dataset.f === 'body') wc(); }));
+  wc();
+  const out = root.querySelector('[data-out]');
+  const act = {
+    check() {
+      const body = get('body').trim(), lines = body.split(/\n/).map(s => s.trim()).filter(Boolean);
+      const last = lines[lines.length - 1] || '', paras = body.split(/\n\s*\n/).filter(s => s.trim()).length, n = wc();
+      const sur = rep.recipient.split(' ').pop();
+      const R = [
+        [/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(get('from').trim()), 'From: eine gültige E-Mail-Adresse (z. B. vorname.nachname@…de)'],
+        [get('to').trim().toLowerCase() === rep.to, `To: Empfängeradresse genau aus der Einladung übernehmen (${rep.to})`],
+        [/^re:/i.test(get('subject').trim()), 'Subject: mit „Re:“ auf die Einladung antworten'],
+        [get('subject').includes(rep.ref), `Subject: Referenznummer ${rep.ref} angeben`],
+        [new RegExp('^Dear (Mr|Ms|Mrs) ' + sur + ',', 'i').test(lines[0] || ''), `Anrede: „Dear ${/Price/.test(sur) ? 'Ms' : 'Mr'} ${sur},“ – mit Nachname und Komma`],
+        [/(kind|best|warm) regards|yours sincerely|yours faithfully/i.test(body), 'Grußformel: Kind regards / Best regards'],
+        [/^[A-ZÄÖÜ][a-zäöüß]+ [A-ZÄÖÜ][a-zäöüß]+$/.test(last), 'Name: vollständiger Name in der letzten Zeile'],
+        [paras >= 4, 'Absätze: Leerzeilen zwischen Anrede, Anlass, Hauptteil, Schluss'],
+        [!/\b(I'm|I’m|can't|can’t|don't|don’t|won't|isn't|it's|I'll|I've|gonna|wanna)\b/i.test(body), 'Register: keine Kurzformen (I am statt I’m, cannot statt can’t)'],
+        [!/^(hi|hey|hello)\b|\b(cheers|bye|thx|see you)\b/i.test(body), 'Register: keine informellen Wendungen (Hi, Cheers, See you …)'],
+        [n >= 110 && n <= 165, `Umfang: ${n} Wörter – Ziel sind ca. 120–150`]];
+      const ok = R.filter(r => r[0]).length;
+      out.innerHTML = `<div class="panel"><b>Form-Check: ${ok} von ${R.length} Punkten erfüllt</b>
+        <ul class="chk">${R.map(([g, t]) => `<li class="${g ? 'ok' : 'warn'}">${esc(t)}</li>`).join('')}</ul>
+        <p class="sample">Der Form-Check prüft nur Form und Register. Inhalt und Sprache bewerten Sie mit der Checkliste.</p></div>`;
+    },
+    list() {
+      out.innerHTML = `<div class="panel"><b>Checkliste (Selbstkontrolle)</b>${Object.entries(D.check).map(([cat, its]) =>
+        `<h3>${esc(cat)}</h3>${its.map((t, j) => `<div class="key" style="background:none;padding:0;margin:0"><label><input type="checkbox" data-c="${esc(cat)}${j}" ${S.txt[k + 'c' + cat + j] ? 'checked' : ''}><span>${esc(t)}</span></label></div>`).join('')}`).join('')}</div>`;
+      out.querySelectorAll('input').forEach(c => c.addEventListener('change', () => { S.txt[k + 'c' + c.dataset.c] = c.checked; save(); }));
+    },
+    model() { out.innerHTML = `<div class="panel"><b>Mögliche Lösung</b><p class="model">${esc(rep.model.join('\n'))}</p></div>`; markDone(sid); },
+    async copy() {
+      const t = `From: ${get('from')}\nTo: ${get('to')}\nSubject: ${get('subject')}\n\n${get('body')}`;
+      try { await navigator.clipboard.writeText(t); out.innerHTML = '<div class="panel">Text kopiert – Sie können ihn jetzt z. B. in Moodle oder ein Dokument einfügen.</div>'; }
+      catch (e) { out.innerHTML = '<div class="panel">Kopieren ist hier nicht erlaubt. Markieren Sie den Text im Fenster und kopieren Sie ihn mit Strg/Cmd + C.</div>'; }
+    },
+    clear() {
+      if (out.dataset.sure !== '1') { out.dataset.sure = '1'; out.innerHTML = '<div class="panel">Wirklich alles löschen? Klicken Sie zur Bestätigung noch einmal auf „Leeren“.</div>'; return; }
+      out.dataset.sure = ''; ['from', 'to', 'subject', 'body'].forEach(f => { root.querySelector(`[data-f=${f}]`).value = ''; S.txt[k + f] = ''; }); save(); wc(); out.innerHTML = '';
+    }};
+  root.querySelectorAll('[data-act]').forEach(b => { if (act[b.dataset.act]) b.addEventListener('click', () => { if (b.dataset.act !== 'clear') out.dataset.sure = ''; act[b.dataset.act](); }); });
+}
+
+/* ---------- views ---------- */
+const V = {};
+V.start = el => {
+  const st = [['mediation-1', 'Mediation 1', 'Eine Einladung verstehen und auf Deutsch weitergeben'],
+    ['bausteine', 'E-Mail-Bausteine', 'Aufbau, formell vs. informell, Redemittel'],
+    ['antwort-1', 'Antwort 1', 'Normgerechte Antwort-E-Mail mit Hilfen schreiben'],
+    ['matching', 'Matching', 'Working conditions, employment, workplaces – 3 Runden'],
+    ['probeklausur', 'Probeklausur', 'Mediation + Antwort ohne Hilfen, 40 Minuten'],
+    ['vokabeltrainer', 'Vokabeltrainer', 'Unit 2, V7–V11: Karteikasten, Quiz, Zuordnen, Buchstabieren, Hören']];
+  el.innerHTML = `<section class="band hero"><div><p class="pill">Unit 2 · The workplace that fits best</p>
+   <h1 style="margin-top:14px">Preparing for an assessment centre</h1>
+   <p class="lead">Training für die Klassenarbeit: englische Einladungen verstehen, auf Deutsch weitergeben und eine normgerechte Antwort-E-Mail schreiben. Dazu der Wortschatz aus Unit 2.</p>
+   <p class="sample">Alle Personen, Firmen und Adressen sind erfunden. Ihre Antworten bleiben nur in diesem Browser gespeichert.</p></div>
+   <div class="steps">${st.map(([id, t, s], i) => `<a href="#${id === 'vokabeltrainer' ? 'vokabeln' : id}"><span class="no">${i + 1}</span><span><b>${t}</b><small>${s}</small></span><span class="st">${S.done[id === 'vokabeltrainer' ? 'vokabeln' : id] ? '✓ erledigt' : ''}</span></a>`).join('')}</div></section>`;
+};
+V['mediation-1'] = el => {
+  el.innerHTML = `<section class="band"><h2>${esc(D.med[0].title)}</h2>${mediation(D.med[0], 'mediation-1')}</section>`;
+  bindMediation(el, D.med[0], 'mediation-1');
+};
+V.bausteine = el => {
+  const parts = D.order.parts, order = D.order.shuffle;
+  let seq = S.seq || [];
+  el.innerHTML = `<section class="band"><h2>Bausteine einer normgerechten E-Mail</h2>
+   <h3>a) Mia Hoffmann antwortet auf eine Einladung. Klicken Sie die Teile in der richtigen Reihenfolge an.</h3>
+   <div class="two"><div><div class="chips" data-pool></div></div><div><b>Ihre E-Mail</b><div class="seq" data-seq></div>
+   <div class="row"><button class="pri" data-a="chk">Prüfen</button><button data-a="rst">Zurücksetzen</button><span class="score" data-sc></span></div></div></div>
+   <h3>b) Formell oder informell? Nur formelle Sätze gehören in Ihr Antwortschreiben.</h3><div data-reg></div>
+   <p class="score" data-rsc></p>
+   <h3>c) Useful phrases für Ihre Antwort-E-Mail</h3><div class="ph">${D.phrases.map(([c, l]) => `<div><b>${esc(c)}</b>${l.map(esc).join('<br>')}</div>`).join('')}</div></section>`;
+  const L = 'ABCDEFGH';
+  const draw = () => {
+    $('[data-pool]', el).innerHTML = order.map((i, k) => seq.includes(i) ? '' : `<button class="chip" data-i="${i}"><b>${L[k]}</b>${esc(parts[i][1])}</button>`).join('');
+    $('[data-seq]', el).innerHTML = seq.length ? seq.map((i, p) => `<button class="chip" data-s="${p}"><b>${p + 1}.</b>${esc(parts[i][1])}</button>`).join('') : '<span class="sample" style="padding:8px">Noch leer – klicken Sie links den ersten Teil an.</span>';
+    $('[data-sc]', el).textContent = '';
+    el.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { seq.push(+b.dataset.i); S.seq = seq; save(); draw(); });
+    el.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { seq.splice(+b.dataset.s, 1); S.seq = seq; save(); draw(); });
+  };
+  draw();
+  $('[data-a=rst]', el).onclick = () => { seq = []; S.seq = seq; save(); draw(); };
+  $('[data-a=chk]', el).onclick = () => {
+    let ok = 0; el.querySelectorAll('[data-s]').forEach((b, p) => { const g = seq[p] === p; if (g) ok++; b.classList.add(g ? 'ok' : 'no'); b.insertAdjacentHTML('beforeend', ` <span class="sample">– ${esc(parts[seq[p]][0])}</span>`); });
+    $('[data-sc]', el).textContent = `${ok} / 8 richtig`; if (ok === 8) markDone('bausteine'); };
+  S.reg = S.reg || {};
+  const regDraw = () => {
+    $('[data-reg]', el).innerHTML = D.register.map(([s, f], i) => { const a = S.reg[i];
+      const cls = v => a === undefined ? '' : (a === v ? (v === f ? 'ok' : 'no') : '');
+      return `<div class="reg"><span>${esc(s)}</span><span class="b"><button data-r="${i}" data-v="1" class="${cls(true)}">formell</button><button data-r="${i}" data-v="0" class="${cls(false)}">informell</button></span></div>`; }).join('');
+    const n = Object.keys(S.reg).length, ok = D.register.filter(([, f], i) => S.reg[i] === f).length;
+    $('[data-rsc]', el).textContent = n ? `${ok} von ${n} richtig zugeordnet (insgesamt ${D.register.length})` : '';
+    el.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { S.reg[b.dataset.r] = b.dataset.v === '1'; save(); regDraw(); });
+  };
+  regDraw();
+};
+V['antwort-1'] = el => {
+  const r = D.reply[0];
+  el.innerHTML = `<section class="band"><h2>${esc(r.title)}</h2>
+   <div class="two"><div><div class="sit"><b>Aufgabe</b>${esc(r.task)}<ul class="list">${r.points.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
+   <span class="sample">Grundlage ist die Einladung aus Mediation 1 (unten noch einmal).</span></div>
+   <details style="margin-top:14px"><summary style="cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center">Einladung von Daniel Okafor anzeigen</summary>${sourceMail(D.med[0].mail)}</details></div>
+   <div>${compose(r, 'antwort-1')}</div></div></section>`;
+  bindCompose(el, r, 'antwort-1');
+};
+V.matching = el => {
+  let si = S.mset || 0;
+  const draw = () => {
+    const m = D.match[si], L = 'ABCDEFGHIJKL';
+    let pairs = {}, sel = null, checked = false;
+    el.innerHTML = `<section class="band"><h2>Matching: ${esc(m.title)}</h2>
+      <p class="lead">Ordnen Sie den englischen Wörtern (1–10) die deutschen Übersetzungen (A–L) zu: erst links klicken, dann rechts. Zwei deutsche Übersetzungen werden nicht gebraucht.</p>
+      <div class="seg" role="group" aria-label="Runde">${D.match.map((x, i) => `<button data-set="${i}" aria-pressed="${i === si}">${x.id}: ${esc(x.title)}</button>`).join('')}</div>
+      <div class="mx" style="margin-top:18px"><div class="col">${m.en.map((t, i) => `<button class="mi" data-en="${i}"><span class="tag">${i + 1}</span><span>${esc(t)}</span></button>`).join('')}</div>
+      <div class="col">${m.de.map((t, i) => `<button class="mi" data-de="${i}"><span class="tag">${L[i]}</span><span>${esc(t)}</span></button>`).join('')}</div></div>
+      <div class="row"><button class="pri" data-a="chk">Prüfen</button><button data-a="sol">Lösung zeigen</button><button data-a="new">Neu starten</button><span class="score" data-sc></span></div></section>`;
+    const paint = () => {
+      el.querySelectorAll('[data-en]').forEach(b => { const i = +b.dataset.en; b.className = 'mi' + (sel === i ? ' sel' : '') + (pairs[i] !== undefined ? ' paired' : '');
+        b.querySelector('.tag').textContent = pairs[i] !== undefined ? `${i + 1}${L[pairs[i]]}` : i + 1;
+        if (checked && pairs[i] !== undefined) b.classList.add(L[pairs[i]] === m.key[i] ? 'ok' : 'no'); });
+      el.querySelectorAll('[data-de]').forEach(b => { const j = +b.dataset.de, used = Object.values(pairs).includes(j);
+        b.className = 'mi' + (used ? ' paired' : ''); });
+    };
+    el.querySelectorAll('[data-set]').forEach(b => b.onclick = () => { si = +b.dataset.set; S.mset = si; save(); draw(); });
+    el.querySelectorAll('[data-en]').forEach(b => b.onclick = () => { const i = +b.dataset.en; checked = false;
+      if (pairs[i] !== undefined) { delete pairs[i]; sel = i; } else sel = sel === i ? null : i; paint(); });
+    el.querySelectorAll('[data-de]').forEach(b => b.onclick = () => { if (sel === null) { $('[data-sc]', el).textContent = 'Wählen Sie zuerst links ein englisches Wort.'; return; }
+      const j = +b.dataset.de; for (const k in pairs) if (pairs[k] === j) delete pairs[k]; pairs[sel] = j; checked = false;
+      const nx = m.en.findIndex((_, i) => pairs[i] === undefined); sel = nx < 0 ? null : nx; $('[data-sc]', el).textContent = ''; paint(); });
+    $('[data-a=chk]', el).onclick = () => { checked = true; paint(); const ok = m.en.filter((_, i) => pairs[i] !== undefined && L[pairs[i]] === m.key[i]).length;
+      $('[data-sc]', el).textContent = `${ok} / 10 richtig`; if (ok === 10) { S.done['match' + si] = true; if ([0, 1, 2].every(x => S.done['match' + x])) markDone('matching'); else save(); } };
+    $('[data-a=sol]', el).onclick = () => { m.key.forEach((l, i) => pairs[i] = L.indexOf(l)); checked = true; sel = null; paint(); $('[data-sc]', el).textContent = 'Nicht benötigt: ' + m.distract.join(', '); };
+    $('[data-a=new]', el).onclick = draw;
+    sel = 0; paint();
+  };
+  draw();
+};
+let tmr = null;
+V.probeklausur = el => {
+  const med = D.med[1], r = D.reply[1];
+  el.innerHTML = `<section class="band"><h2>Probeklausur</h2>
+   <div class="row" style="justify-content:space-between;background:var(--yelsoft);border-radius:14px;padding:12px 16px">
+   <span><b>Wie in der Klassenarbeit:</b> Mediation (15 P.) + Antwortschreiben (25 P.), keine Hilfen, Wörterbuch erlaubt.</span>
+   <span class="row" style="margin:0"><span class="timer" data-t>40:00</span><button class="pri" data-a="go">Start</button><button data-a="rs">Zurücksetzen</button></span></div>
+   <h3 style="font-size:22px">Teil 1 – ${esc(med.title)}</h3>${mediation(med, 'probeklausur')}
+   <h3 style="font-size:22px;margin-top:40px">Teil 2 – ${esc(r.title)}</h3><div class="sit">${esc(r.task)}</div>
+   <div style="margin-top:16px;max-width:820px">${compose(r, 'probeklausur')}</div></section>`;
+  bindMediation(el, med, 'probeklausur'); bindCompose(el, r, 'probeklausur');
+  let left = S.tleft ?? 2400, run = false;
+  const show = () => { const t = $('[data-t]', el); if (!t) return; t.textContent = `${String(Math.floor(left / 60)).padStart(2, '0')}:${String(left % 60).padStart(2, '0')}`; t.classList.toggle('low', left <= 300); };
+  show();
+  clearInterval(tmr);
+  $('[data-a=go]', el).onclick = e => { run = !run; e.target.textContent = run ? 'Pause' : 'Weiter';
+    clearInterval(tmr); if (run) tmr = setInterval(() => { if (left > 0) left--; S.tleft = left; save(); show(); if (!left) { clearInterval(tmr); e.target.textContent = 'Zeit vorbei'; } }, 1000); };
+  $('[data-a=rs]', el).onclick = () => { clearInterval(tmr); run = false; left = 2400; S.tleft = left; save(); show(); $('[data-a=go]', el).textContent = 'Start'; };
+};
+
+/* ---------- vocabulary trainer ---------- */
+const COLORS = ['#e0574f', '#e08a2e', '#c9a400', '#2f9a5d', '#3b82c4', '#7c5cc4'];
+const ALL = D.vocab.flatMap(v => v.words.map(w => ({ ...w, topic: v.id })));
+const wid = w => w.en;
+const box = w => S.box[wid(w)] || 0;
+let VT = { topic: null, mode: 'cards', idx: 0, flip: false, filter: null, right: 0, tries: 0 };
+function speak(t) {
+  try { const u = new SpeechSynthesisUtterance(t.replace(/…/g, '')); u.lang = 'en-GB'; u.rate = .9;
+    const v = speechSynthesis.getVoices().find(x => /en-GB/i.test(x.lang)); if (v) u.voice = v; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {}
+}
+const norm = s => s.toLowerCase().replace(/[’']/g, "'").replace(/[.,!?…()]/g, ' ').replace(/\s+/g, ' ').trim();
+function accepts(input, w) {
+  const a = norm(input), opts = [w.en, ...w.en.split('/')].map(norm);
+  return opts.some(o => a === o || a === o.replace(/^to /, '') || ('to ' + a) === o);
+}
+function lev(a, b) { const d = Array.from({ length: a.length + 1 }, (_, i) => [i]); for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return d[a.length][b.length]; }
+const words = () => VT.topic === 'ALL' ? ALL : ALL.filter(w => w.topic === VT.topic);
+const pick = () => { const ws = words(), weak = ws.filter(w => box(w) < 2), pool = weak.length && Math.random() < .8 ? weak : ws; return pool[Math.floor(Math.random() * pool.length)]; };
+const tally = ok => { VT.tries++; if (ok) VT.right++; const c = document.querySelector('.cnt'); if (c) c.textContent = `${VT.right} / ${VT.tries}`; };
+const bump = (w, ok) => { const b = box(w); S.box[wid(w)] = ok ? Math.min(2, b + 1) : (b === 2 ? 1 : b); save(); };
+
+V.vokabeln = el => {
+  if (!VT.topic) {
+    const tiles = [...D.vocab.map((v, i) => ({ id: v.id, n: v.id, t: v.title, ws: v.words, c: COLORS[i] })), { id: 'ALL', n: 'Alle', t: 'Unit 2 komplett', ws: ALL, c: COLORS[5] }];
+    el.innerHTML = `<section class="band"><h2>Vokabeltrainer Unit 2</h2><p class="lead">The workplace that fits best – Talking about working conditions. Wählen Sie ein Thema.</p>
+     <div class="tiles">${tiles.map(t => { const g = t.ws.filter(w => box(w) === 2).length;
+       return `<button class="tile" style="--c:${t.c}" data-t="${t.id}"><span class="n">${esc(t.n)}</span><span class="t">${esc(t.t)}</span>
+       <span class="s">${t.ws.length} Vokabeln · ${g} gelernt</span><span class="pb"><i style="width:${Math.round(100 * g / t.ws.length)}%"></i></span></button>`; }).join('')}</div>
+     <div class="row"><button data-reset>Lernstand zurücksetzen</button><span class="sample" data-rmsg></span></div></section>`;
+    el.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { VT = { topic: b.dataset.t, mode: 'cards', idx: 0, flip: false, filter: null, right: 0, tries: 0 }; V.vokabeln(el); });
+    $('[data-reset]', el).onclick = e => { if (e.target.dataset.sure) { S.box = {}; save(); V.vokabeln(el); } else { e.target.dataset.sure = 1; $('[data-rmsg]', el).textContent = 'Zum Bestätigen noch einmal klicken.'; } };
+    return;
+  }
+  const title = VT.topic === 'ALL' ? 'Unit 2 komplett' : `${VT.topic} · ${D.vocab.find(v => v.id === VT.topic).title}`;
+  const M = [['cards', 'Karteikasten'], ['quiz', 'Quiz'], ['pairs', 'Zuordnen'], ['spell', 'Buchstabieren'], ['listen', 'Hören']];
+  el.innerHTML = `<section class="band"><div class="vtop"><button data-back aria-label="Zurück zur Themenauswahl">← Themen</button><h2 style="margin:0;font-size:24px">${esc(title)}</h2></div>
+   <div class="tabs" role="tablist">${M.map(([id, t]) => `<button role="tab" data-m="${id}" aria-selected="${VT.mode === id}">${t}</button>`).join('')}<span class="cnt">${VT.right} / ${VT.tries}</span></div>
+   <div data-stage></div></section>`;
+  $('[data-back]', el).onclick = () => { VT.topic = null; V.vokabeln(el); };
+  el.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { VT.mode = b.dataset.m; VT.idx = 0; VT.flip = false; V.vokabeln(el); });
+  const st = $('[data-stage]', el);
+  ({ cards, quiz, pairs, spell, listen })[VT.mode](st, el);
+  markDone('vokabeln');
+};
+function cards(st, el) {
+  const all = words(), list = VT.filter === null ? all : all.filter(w => box(w) === VT.filter);
+  const cnt = b => all.filter(w => box(w) === b).length;
+  if (VT.idx >= list.length) VT.idx = 0;
+  const w = list[VT.idx];
+  st.innerHTML = `<div class="boxes">${[['Neu', 0], ['Üben', 1], ['Gelernt', 2]].map(([t, b]) => `<button class="b${b}" data-f="${b}" aria-pressed="${VT.filter === b}">${t} (${cnt(b)})</button>`).join('')}</div>
+   <div class="stage">${w ? `<div style="position:relative"><button class="fc ${VT.flip ? 'back' : ''}" data-flip aria-label="Karte umdrehen">
+     ${VT.flip ? `<span class="w">${esc(w.de)}</span>` : `<span class="w">${esc(w.en)}</span>${w.ipa ? `<span class="ipa">[${esc(w.ipa)}]</span>` : ''}`}
+     <span class="hint">${VT.flip ? 'Wie gut wussten Sie es? Sortieren Sie die Karte ein.' : 'Klicken zum Umdrehen'}</span></button>
+     <button class="spk" data-spk aria-label="Aussprache anhören">🔊</button></div>
+     ${VT.flip ? `<div class="boxes" style="margin-top:12px">${[['Neu', 0], ['Üben', 1], ['Gelernt', 2]].map(([t, b]) => `<button class="b${b}" data-to="${b}" aria-pressed="true">${t}</button>`).join('')}</div>` : ''}
+     <div class="navc"><button data-p aria-label="Vorherige Karte">‹</button><span>${VT.idx + 1} / ${list.length}</span><button data-n aria-label="Nächste Karte">›</button></div>`
+     : '<p class="lead" style="text-align:center">In diesem Fach sind keine Karten. Wählen Sie ein anderes Fach.</p>'}</div>`;
+  const re = () => cards(st, el);
+  st.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { const f = +b.dataset.f; VT.filter = VT.filter === f ? null : f; VT.idx = 0; VT.flip = false; re(); });
+  if (!w) return;
+  $('[data-flip]', st).onclick = () => { VT.flip = !VT.flip; re(); };
+  $('[data-spk]', st).onclick = e => { e.stopPropagation(); speak(w.en); };
+  $('[data-p]', st).onclick = () => { VT.idx = (VT.idx - 1 + list.length) % list.length; VT.flip = false; re(); };
+  $('[data-n]', st).onclick = () => { VT.idx = (VT.idx + 1) % list.length; VT.flip = false; re(); };
+  st.querySelectorAll('[data-to]').forEach(b => b.onclick = () => { S.box[wid(w)] = +b.dataset.to; save(); VT.flip = false;
+    if (VT.filter === null || VT.filter === +b.dataset.to) VT.idx++; re(); });
+}
+function quiz(st) {
+  const w = pick(), pool = ALL.filter(x => x.en !== w.en && x.de !== w.de);
+  const same = pool.filter(x => x.topic === w.topic), opts = shuffle([w, ...shuffle(same.length >= 3 ? same : pool).slice(0, 3)]);
+  st.innerHTML = `<div class="stage dark"><h4><button class="spk" style="position:static;padding:0 8px 0 0" data-spk aria-label="Englisches Wort anhören (nach der Antwort)">🔊</button>${esc(w.de)}</h4>
+   ${opts.map((o, i) => `<button class="opt" data-o="${i}">${esc(o.en)}</button>`).join('')}<div class="fb" data-fb></div></div>`;
+  let done = false;
+  $('[data-spk]', st).onclick = () => { if (done) speak(w.en); else $('[data-fb]', st).textContent = 'Erst antworten, dann anhören.'; };
+  st.querySelectorAll('[data-o]').forEach(b => b.onclick = () => { if (done) return; done = true; const o = opts[+b.dataset.o], ok = o === w;
+    b.classList.add(ok ? 'ok' : 'no'); st.querySelectorAll('[data-o]')[opts.indexOf(w)].classList.add('ok');
+    tally(ok); bump(w, ok); speak(w.en); const f = $('[data-fb]', st); f.className = 'fb ' + (ok ? 'ok' : 'no'); f.textContent = ok ? 'Richtig!' : `Richtig wäre: ${w.en}`;
+    setTimeout(() => quiz(st), ok ? 1100 : 2200); });
+}
+function pairs(st) {
+  const set = shuffle(words()).slice(0, 5), L = shuffle(set), R = shuffle(set);
+  st.innerHTML = `<div class="stage dark"><div class="pairs">${[0, 1, 2, 3, 4].map(i => `<button data-l="${i}">${esc(L[i].en)}</button><button data-r="${i}">${esc(R[i].de)}</button>`).join('')}</div>
+   <div class="row" style="justify-content:center"><button class="pri" data-new style="background:#3b6fd8;border-color:#3b6fd8;color:#fff">Neue Runde</button></div><div class="fb" data-fb style="text-align:center"></div></div>`;
+  let sl = null, sr = null, got = 0;
+  const tryM = () => { if (sl === null || sr === null) return; const a = st.querySelector(`[data-l="${sl}"]`), b = st.querySelector(`[data-r="${sr}"]`), ok = L[sl] === R[sr];
+    tally(ok); bump(L[sl], ok);
+    if (ok) { a.classList.add('ok'); b.classList.add('ok'); speak(L[sl].en); got++; if (got === 5) { const f = $('[data-fb]', st); f.className = 'fb ok'; f.textContent = 'Alle Paare gefunden!'; } }
+    else { a.classList.add('no'); b.classList.add('no'); setTimeout(() => { a.classList.remove('no'); b.classList.remove('no'); }, 600); }
+    a.classList.remove('sel'); b.classList.remove('sel'); sl = sr = null; };
+  st.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { st.querySelectorAll('[data-l]').forEach(x => x.classList.remove('sel')); b.classList.add('sel'); sl = +b.dataset.l; tryM(); });
+  st.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { st.querySelectorAll('[data-r]').forEach(x => x.classList.remove('sel')); b.classList.add('sel'); sr = +b.dataset.r; tryM(); });
+  $('[data-new]', st).onclick = () => pairs(st);
+}
+function typing(st, listen) {
+  const w = pick();
+  st.innerHTML = `<div class="stage dark">${listen ? `<p style="margin:0 0 10px">Hören Sie das Wort und schreiben Sie es auf:</p><div class="row" style="justify-content:center"><button class="yel" data-play>🔊 Abspielen</button></div>`
+    : `<p style="margin:0 0 4px;color:#c9d3e6">Übersetzen Sie ins Englische:</p><h4>${esc(w.de)}</h4>`}
+   <form class="row" data-form><input data-in autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${listen ? 'Was hören Sie?' : 'Englisches Wort eingeben …'}" aria-label="Antwort" style="flex:1 1 220px">
+   <button class="pri" style="background:#3b6fd8;border-color:#3b6fd8;color:#fff">Prüfen</button></form><div class="fb" data-fb></div></div>`;
+  const inp = $('[data-in]', st), f = $('[data-fb]', st); let done = false;
+  if (listen) { $('[data-play]', st).onclick = () => speak(w.en); }
+  setTimeout(() => inp.focus(), 50);
+  $('[data-form]', st).onsubmit = e => { e.preventDefault();
+    if (done) { typing(st, listen); return; }
+    if (!inp.value.trim()) { f.className = 'fb'; f.textContent = 'Bitte zuerst etwas eingeben.'; return; }
+    done = true; const ok = accepts(inp.value, w), close = !ok && lev(norm(inp.value), norm(w.en)) <= 2;
+    tally(ok); bump(w, ok); f.className = 'fb ' + (ok ? 'ok' : 'no');
+    f.innerHTML = ok ? `Richtig! <span style="color:#c9d3e6;font-weight:500">${esc(w.en)} = ${esc(w.de)}</span>` :
+      `${close ? 'Fast richtig – achten Sie auf die Schreibung.' : 'Leider falsch.'} Richtig: <b>${esc(w.en)}</b> <span style="color:#c9d3e6;font-weight:500">(${esc(w.de)})</span>`;
+    st.querySelector('[data-form] button').textContent = 'Weiter'; speak(w.en); };
+}
+function spell(st) { typing(st, false); }
+function listen(st) { typing(st, true); }
+
+/* ---------- router ---------- */
+function route() {
+  clearInterval(tmr); renderNav();
+  const id = cur(), el = $('#app'); V[id](el);
+  const a = document.querySelector('.nav a[aria-current]'); if (a) a.scrollIntoView({ block: 'nearest', inline: 'center' });
+  window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', route);
+try { speechSynthesis.getVoices(); } catch (e) {}
+route();
+}
+</script>
+</body>
+</html>
