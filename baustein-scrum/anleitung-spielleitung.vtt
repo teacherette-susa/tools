@@ -1,0 +1,52 @@
+WEBVTT
+
+00:04.200 --> 00:19.410
+Als Spielleitung öffnen Sie einen Raum: Namen eintragen, einen Raum-Code ausdenken oder mit „Neu“ erzeugen und auf „Raum öffnen (Spielleitung)“ klicken. Sie übernehmen damit die Rolle des Product Owners.
+
+00:19.810 --> 00:34.540
+Teilen Sie den Code oder kopieren Sie den Einladungslink. Wer beitritt, wählt sein Team. Hier sehen Sie, wer im Raum ist und zu welchem Team die Personen gehören.
+
+00:34.940 --> 00:51.100
+Unter „Spiel einrichten“ legen Sie fest, wie viele Teams und Sprints es gibt und wie lange jede Phase dauert. Optional begrenzen Sie den Steinvorrat je Team und benennen die Teams um.
+
+00:51.500 --> 01:02.420
+Formulieren Sie eine Produktvision. Sie beschreibt das gemeinsame Ziel, an dem alle Teams bauen – zum Beispiel ein lebendiges Stadtviertel.
+
+01:02.820 --> 01:16.120
+Mit „Story hinzufügen“ schreiben Sie User Stories: einen Titel, die Story im Format „Als … möchte ich …, damit …“, prüfbare Akzeptanzkriterien und den Geschäftswert.
+
+01:16.520 --> 01:27.920
+Mit den Pfeilen sortieren Sie das Backlog nach Priorität. Stories lassen sich jederzeit bearbeiten oder löschen – auch während des Spiels.
+
+01:28.320 --> 01:43.050
+Die Phasenleiste steuert das Spiel. Mit „Sprint 1 starten“ und „Nächste Phase“ geht es weiter. Der Timer startet automatisch, Sie können ihn anhalten oder um eine Minute verlängern.
+
+01:43.450 --> 01:54.370
+In der Vorbereitung schätzen die Teams die Stories mit Story Points. Über „Team anzeigen“ sehen Sie die Schätzungen jedes Teams.
+
+01:54.770 --> 02:06.650
+In der Sprint-Planung wählen die Teams aus, welche Stories sie in diesem Sprint schaffen wollen. Auch hier sehen Sie jedes Team einzeln.
+
+02:07.050 --> 02:19.880
+In der Bauphase bauen die Teams auf ihren Grundplatten. In der Gesamtansicht behalten Sie alle Teams im Blick und beantworten Fragen zu den Stories.
+
+02:20.280 --> 02:31.200
+Im Review prüfen Sie jede fertig gemeldete Story gegen ihre Akzeptanzkriterien. Mit „Abnehmen“ zählt sie für die Velocity des Teams.
+
+02:31.600 --> 02:43.000
+Fehlt etwas, klicken Sie auf „Nicht abnehmen“ und geben eine kurze Rückmeldung. Die Story geht im nächsten Sprint zurück ins Backlog.
+
+02:43.400 --> 02:54.320
+„Steine zeigen“ springt zum Bauwerk und hebt alle Steine dieser Story gelb hervor. So lässt sich das Ergebnis gemeinsam besprechen.
+
+02:54.720 --> 03:08.020
+In der Retrospektive halten die Teams fest, was gut lief und was sie besser machen wollen. Für andere Formate führt ein Link zu den Retrospektiven.
+
+03:08.420 --> 03:21.250
+Nach dem letzten Sprint zeigt die Auswertung die Velocity jedes Teams pro Sprint. Steigende Werte zeigen, dass die Teams aus ihren Erfahrungen gelernt haben.
+
+03:21.650 --> 03:35.910
+Sichern Sie das Ergebnis als HTML-Datei mit Bildern, als Bild, als 3D-Modell oder als Einzelteile für den 3D-Druck. Auch der Spielstand lässt sich speichern und später laden.
+
+03:36.310 --> 03:47.230
+Unter „Anleitung & Methode“ finden Sie Hintergründe, Tipps für die Spielleitung und Fragen für die Abschlussreflexion. Viel Freude beim Spielen!
