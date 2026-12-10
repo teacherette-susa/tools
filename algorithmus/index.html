@@ -144,7 +144,7 @@ nav.ctl small{color:var(--muted);font-size:14px}
      <li>Beim Ankommen zieht jede Person eine Nummer von 1 bis zur Teilnehmerzahl.</li>
      <li>Alle öffnen diese Seite auf dem Handy, geben ihre Nummer ein und beantworten die Fragen mit Ja oder Nein.</li>
      <li>Sie zeigen am Beamer „Profile werden empfangen“, dann die Analyse und das Ergebnis.</li>
-     <li>Gesprächsrunde: „Was haben Sie wohl gemeinsam?“</li>
+     <li>Murmelrunde (1 Minute) mit den Sitznachbarn: „Warum hat der Algorithmus gerade diese Gruppen gebildet?“</li>
      <li>Auflösung – und auf Wunsch „Hinter der Blackbox“.</li>
     </ol>
     <p class="hint"><b>Wichtig:</b> Es gibt keinen Server. Die Antworten bleiben auf den Handys, die Einteilung ergibt sich zufällig aus Nummer und Sitzungscode. Das wird auf der letzten Seite aufgelöst.</p>
@@ -182,9 +182,9 @@ nav.ctl small{color:var(--muted);font-size:14px}
  </section>
 
  <section class="screen" id="s-talk">
-  <div class="big" style="margin-top:6vh">Was haben Sie wohl gemeinsam?</div>
-  <p class="lead" style="margin-top:3vh">Tauschen Sie sich in Ihrer Gruppe aus: Warum hat der Algorithmus gerade Sie zusammengebracht?</p>
-  <div class="timer mono" id="timer">3:00</div>
+  <div class="big" style="margin-top:6vh">Warum gerade diese Gruppen?</div>
+  <p class="lead" style="margin-top:3vh">Murmelrunde mit Ihren Sitznachbarn: Warum hat der Algorithmus gerade diese Gruppen gebildet?</p>
+  <div class="timer mono" id="timer">1:00</div>
  </section>
 
  <section class="screen" id="s-rev">
@@ -256,15 +256,15 @@ function closeMod(){stopAll();$('mod').hidden=true;$('part').hidden=false;try{hi
 
 /* ---------- Moderation: Ablauf ---------- */
 const STEPS=['s-setup','s-collect','s-proc','s-res','s-talk','s-rev','s-behind'];
-let step=0,C=null,T=[],tI=null,tleft=180;
+let step=0,C=null,T=[],tI=null,tleft=60;
 function stopAll(){T.forEach(clearTimeout);T=[];stopTimer()}
 function go(d){if(step===0){C=cfg();save();if(!C.labels.length)return}step=Math.max(0,Math.min(STEPS.length-1,step+d));render()}
 function render(){stopAll();document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===STEPS[step]));
  $('back').disabled=step===0;$('next').disabled=false;$('tbtn').hidden=true;const id=STEPS[step];
- const nx={'s-setup':'Start →','s-collect':'Weiter →','s-proc':'Weiter →','s-res':'Gesprächsrunde →','s-talk':'Auflösung →','s-rev':'Hinter der Blackbox →','s-behind':'Ende'}[id];$('next').textContent=nx;
- const info={'s-setup':'','s-collect':'Teilnehmende beantworten die Fragen auf dem Handy','s-proc':'Bitte warten …','s-res':'Gruppen finden sich','s-talk':'Gesprächsrunde','s-rev':'','s-behind':'Auflösung für alle'}[id];$('stepinfo').textContent=info;
+ const nx={'s-setup':'Start →','s-collect':'Weiter →','s-proc':'Weiter →','s-res':'Murmelrunde →','s-talk':'Auflösung →','s-rev':'Hinter der Blackbox →','s-behind':'Ende'}[id];$('next').textContent=nx;
+ const info={'s-setup':'','s-collect':'Teilnehmende beantworten die Fragen auf dem Handy','s-proc':'Bitte warten …','s-res':'Gruppen finden sich','s-talk':'Murmelrunde','s-rev':'','s-behind':'Auflösung für alle'}[id];$('stepinfo').textContent=info;
  if(id==='s-collect')runCollect();if(id==='s-proc')runProc();if(id==='s-res')showGroups();
- if(id==='s-talk'){$('tbtn').hidden=false;$('tbtn').textContent='Timer starten';tleft=180;drawTimer()}
+ if(id==='s-talk'){$('tbtn').hidden=false;$('tbtn').textContent='Timer starten';tleft=60;drawTimer()}
  if(id==='s-behind'){$('seedshow').textContent=C.seed;$('next').disabled=true}}
 function runCollect(){const n=C.n;$('cntmax').textContent=n;$('cnt').textContent='0';const feed=$('feed');feed.innerHTML='';
  const r=rng(C.seed+'|feed');const order=[...Array(n)].map((_,i)=>i+1);for(let i=n-1;i>0;i--){const j=Math.floor(r()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
