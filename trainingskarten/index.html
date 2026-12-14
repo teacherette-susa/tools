@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Training">
+<meta name="theme-color" content="#c2185b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>Trainingskarten</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1f2430;--muted:#667085;--line:#e4e7ec;--accent:#c2185b;--p:#e53935;--s:#fb8c00;--t:#29b6f6;--radius:14px;
+  --safe-t:env(safe-area-inset-top);--safe-b:env(safe-area-inset-bottom)}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+a{color:var(--accent)}
+a.btn{text-decoration:none}
+#timer .row .btn.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+/* layout */
+#top{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:calc(var(--safe-t) + 10px) 18px 10px;display:flex;align-items:center;gap:12px}
+#top h1{font-size:19px;margin:0;font-weight:750;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#back{border:0;background:none;font-size:17px;color:var(--accent);padding:6px 4px;font-weight:600}
+main{max-width:1180px;margin:0 auto;padding:18px 18px calc(96px + var(--safe-b))}
+nav#tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(255,255,255,.95);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);display:flex;justify-content:center;gap:6px;padding:8px 10px calc(8px + var(--safe-b))}
+nav#tabs a{flex:0 1 160px;text-align:center;text-decoration:none;color:var(--muted);font-size:13px;font-weight:600;padding:6px 4px;border-radius:10px;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav#tabs a svg{width:24px;height:24px}
+nav#tabs a.on{color:var(--accent)}
+/* forms */
+.field{display:flex;flex-direction:column;gap:5px;margin-bottom:14px}
+.field label{font-size:14px;font-weight:600;color:var(--muted)}
+input[type=text],input[type=email],input[type=password],input[type=number],input[type=date],input[type=search],textarea,select{border:1px solid var(--line);background:#fff;border-radius:10px;padding:11px 12px;width:100%;min-height:44px}
+input:focus,textarea:focus,select:focus{outline:2px solid color-mix(in srgb,var(--accent) 45%,transparent);outline-offset:1px}
+.btn{border:0;border-radius:11px;padding:11px 18px;min-height:44px;font-weight:650;background:var(--accent);color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn.small{padding:7px 12px;min-height:36px;font-size:14px}
+.btn:disabled{opacity:.5}
+.link{border:0;background:none;color:var(--accent);font-weight:600;padding:6px 0}
+.msg{padding:10px 12px;border-radius:10px;font-size:14px;margin:10px 0}
+.msg.err{background:#fdecea;color:#8a1c12}.msg.ok{background:#e7f6ec;color:#155d2b}
+/* login */
+.auth{max-width:420px;margin:8vh auto 0;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:26px}
+.auth h2{margin:0 0 4px;font-size:24px}.auth p.sub{margin:0 0 20px;color:var(--muted)}
+/* list */
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.toolbar input[type=search]{flex:1 1 260px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 13px;font-size:14px;font-weight:600;color:var(--muted);min-height:36px}
+.chip.on{background:var(--c,var(--accent));border-color:var(--c,var(--accent));color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.tile{background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;text-decoration:none;color:inherit;display:flex;flex-direction:column;position:relative}
+.tile .im{aspect-ratio:3/2;background:#fff;display:flex;align-items:center;justify-content:center;border-bottom:1px solid var(--line)}
+.tile .im img{width:100%;height:100%;object-fit:contain}
+.tile .tx{padding:10px 12px 12px;border-top:4px solid var(--c)}
+.tile .nr{font-size:12px;font-weight:700;color:var(--c)}
+.tile .ti{font-weight:700;line-height:1.25}
+.tile .ca{font-size:12px;color:var(--muted)}
+.badge{position:absolute;top:8px;left:8px;background:#fff3e0;color:#9a4a00;border:1px solid #ffd8a8;font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px}
+.fav{position:absolute;top:6px;right:8px;font-size:20px;color:#f5b301}
+.count{color:var(--muted);font-size:14px;margin:0 0 10px}
+/* detail */
+.d-head{display:flex;align-items:flex-start;gap:14px;margin-bottom:14px}
+.d-head .nrb{background:var(--c);color:#fff;font-weight:800;border-radius:999px;padding:3px 12px;font-size:15px}
+.d-head h2{margin:0;font-size:26px;line-height:1.15}
+.d-head .en{color:var(--c);font-weight:600}
+.d-head .cat{color:var(--muted);font-size:14px}
+.d-actions{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
+.d-top{display:grid;grid-template-columns:1.5fr 1fr;gap:14px;margin-bottom:14px}
+@media (max-width:760px){.d-top{grid-template-columns:1fr}}
+.panel{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:14px}
+.pic{display:flex;align-items:center;justify-content:center}.pic img{width:100%;display:block;border-radius:10px}
+.mus img{width:100%;display:block}
+.leg{display:flex;gap:8px;font-size:14px;margin-top:8px;line-height:1.3}
+.leg i{flex:none;width:14px;height:14px;border-radius:4px;margin-top:3px}
+.deep{font-size:12px;color:var(--muted);font-style:italic;margin-top:6px}
+.secs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:760px){.secs{grid-template-columns:1fr}}
+.sec h3{margin:0 0 6px;font-size:15px;display:flex;align-items:center;gap:8px}
+.sec h3 span{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.sec.wide{grid-column:1/-1}
+.sec ol{margin:0;padding-left:22px}.sec ol li{margin-bottom:5px}
+.sec.warn{background:#fff8ef;border-color:#ffe0b8}.sec.warn h3 span{background:#ef6c00}
+.sec.swim{background:#f1faff;border-color:#cfeafc}.sec.swim h3 span{background:#0288d1}
+.sec.vp h3 span{background:#6a3fb5}
+.note{font-size:12px;color:var(--muted);margin-top:16px}
+/* log */
+.logform{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;align-items:end}
+.logform .field{margin:0}.logform .wide{grid-column:span 3}
+@media (max-width:760px){.logform{grid-template-columns:1fr 1fr}.logform .wide{grid-column:1/-1}}
+table.hist{width:100%;border-collapse:collapse;font-size:14px;margin-top:12px}
+table.hist td,table.hist th{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+table.hist th{color:var(--muted);font-weight:600}
+.x{border:0;background:none;color:#b42318;font-size:14px;font-weight:600}
+/* plans */
+.plan{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:10px;text-decoration:none;color:inherit}
+.plan b{flex:1}
+.pitem{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-left:5px solid var(--c);border-radius:12px;padding:8px 10px;margin-bottom:8px}
+.pitem img{width:72px;height:48px;object-fit:contain}
+.pitem .t{flex:1;font-weight:600}
+.pitem button{border:1px solid var(--line);background:#fff;border-radius:8px;min-width:36px;min-height:36px}
+.stepbar{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.stepbar .prog{flex:1;height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+.stepbar .prog i{display:block;height:100%;background:var(--accent)}
+/* timer */
+#timerBtn{position:fixed;right:18px;bottom:calc(84px + var(--safe-b));z-index:25;border:0;border-radius:999px;background:var(--ink);color:#fff;font-weight:700;padding:12px 18px;min-height:48px;box-shadow:0 6px 20px rgba(0,0,0,.18);display:flex;align-items:center;gap:8px}
+#timer{position:fixed;inset:0;z-index:40;background:rgba(20,22,30,.55);display:flex;align-items:center;justify-content:center}
+#timer .box{background:#fff;border-radius:20px;padding:24px;width:min(420px,92vw);text-align:center}
+#timer .big{font-size:72px;font-weight:800;font-variant-numeric:tabular-nums;margin:6px 0 14px}
+#timer .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:10px}
+.empty{color:var(--muted);text-align:center;padding:40px 10px}
+dialog{border:0;border-radius:16px;padding:20px;width:min(420px,92vw)}
+dialog::backdrop{background:rgba(20,22,30,.5)}
+</style>
+</head>
+<body>
+<header id="top" class="hidden"><button id="back" class="hidden" aria-label="Zurück">‹ Zurück</button><h1 id="title">Trainingskarten</h1><button id="logout" class="btn ghost small">Abmelden</button></header>
+<main id="view"></main>
+<nav id="tabs" class="hidden">
+ <a href="#/" data-tab="karten"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="9" rx="2"/><rect x="3" y="15" width="7" height="6" rx="2"/><rect x="14" y="15" width="7" height="6" rx="2"/></svg>Karten</a>
+ <a href="#/plaene" data-tab="plaene"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1.2"/><circle cx="4" cy="12" r="1.2"/><circle cx="4" cy="18" r="1.2"/></svg>Pläne</a>
+ <a href="#/protokoll" data-tab="protokoll"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="17" rx="2"/><path d="M8 2v4M16 2v4M4 10h16"/></svg>Protokoll</a>
+</nav>
+<button id="timerBtn" class="hidden" aria-label="Pausen-Timer öffnen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg><span id="timerLbl">Pause</span></button>
+<div id="timer" class="hidden" role="dialog" aria-label="Pausen-Timer"><div class="box">
+ <div style="font-weight:700;color:var(--muted)">Pause</div>
+ <div class="big" id="tDisp">1:30</div>
+ <div class="row"><button class="btn ghost small" data-sec="30">30 s</button><button class="btn ghost small" data-sec="60">60 s</button><button class="btn ghost small" data-sec="90">90 s</button><button class="btn ghost small" data-sec="120">120 s</button></div>
+ <div class="row"><button class="btn" id="tStart">Starten</button><button class="btn ghost" id="tStop">Stoppen</button><button class="btn ghost" id="tClose">Schließen</button></div>
+</div></div>
+<dialog id="dlg"></dialog>
+
+<script src="supabase.js"></script>
+<script>
+const SB_URL='https://gocxbvdqcjgjgkiokydd.supabase.co';
+const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdvY3hidmRxY2pnamdraW9reWRkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTcxNTU1MjAsImV4cCI6MjA3MjczMTUyMH0.Gs5RmRMl3YLCSiEuQA9Coit_3Zp4CrIK4oOxZEjuUTc';
+const APP_URL=location.origin+location.pathname;
+const sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+let S={user:null,cards:[],cats:{},by:{},favs:new Set(),plans:[],filter:{q:'',cat:'',fav:false,frei:false},recovery:false};
+
+/* ---------- data ---------- */
+async function decrypt(hex){
+  const raw=Uint8Array.from(atob((await (await fetch('data.enc',{cache:'no-cache'})).text()).trim()),c=>c.charCodeAt(0));
+  const key=await crypto.subtle.importKey('raw',Uint8Array.from(hex.match(/../g).map(h=>parseInt(h,16))),'AES-GCM',false,['decrypt']);
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:raw.slice(0,12)},key,raw.slice(12));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+async function loadCards(){
+  let key=ls.get('tk_key');
+  try{const {data,error}=await sb.from('tk_secret').select('key').eq('id',1).maybeSingle(); if(!error&&data){key=data.key;ls.set('tk_key',key)} else if(!error&&!data){ls.del('tk_key');key=null}}catch(e){}
+  if(!key) return false;
+  const d=await decrypt(key); S.cards=d.cards; S.cats=d.cats; S.by=Object.fromEntries(d.cards.map(c=>[c.nr,c])); return true;
+}
+async function loadUserData(){
+  const [f,p]=await Promise.all([sb.from('tk_favorites').select('nr'),sb.from('tk_plans').select('*').order('created_at')]);
+  S.favs=new Set((f.data||[]).map(x=>x.nr)); S.plans=p.data||[];
+}
+const col=c=>S.cats[c.cat]||'#c2185b';
+const img=nr=>`img/${nr}.webp`, mus=nr=>`mus/${nr}.webp`;
+
+/* ---------- shell ---------- */
+function shell(on){ $('#top').classList.toggle('hidden',!on); $('#tabs').classList.toggle('hidden',!on); $('#timerBtn').classList.toggle('hidden',!on); }
+function setTitle(t,back){ $('#title').textContent=t; $('#back').classList.toggle('hidden',!back); document.title=t+' · Trainingskarten'; }
+function setTab(t){ document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.tab===t)); }
+$('#back').onclick=()=>history.length>1?history.back():(location.hash='#/');
+$('#logout').onclick=async()=>{await sb.auth.signOut(); ls.del('tk_key'); location.hash='#/'; route();};
+
+/* ---------- auth views ---------- */
+function authView(mode='login',msg=''){
+  shell(false);
+  const t={login:['Anmelden','Melde dich an, um deine Trainingskarten zu öffnen.','Anmelden'],signup:['Konto anlegen','Lege einmalig ein Konto mit deiner E-Mail-Adresse an.','Konto anlegen'],reset:['Passwort vergessen','Du bekommst eine E-Mail mit einem Link zum Zurücksetzen.','Link senden'],newpw:['Neues Passwort','Wähle ein neues Passwort.','Passwort speichern']}[mode];
+  $('#view').innerHTML=`<div class="auth"><h2>${t[0]}</h2><p class="sub">${t[1]}</p>${msg}
+   <form id="af">
+    ${mode!=='newpw'?`<div class="field"><label for="em">E-Mail</label><input id="em" type="email" autocomplete="email" required></div>`:''}
+    ${mode!=='reset'?`<div class="field"><label for="pw">Passwort</label><input id="pw" type="password" minlength="8" autocomplete="${mode==='login'?'current-password':'new-password'}" required></div>`:''}
+    <button class="btn" style="width:100%" type="submit">${t[2]}</button></form>
+    <div style="display:flex;justify-content:space-between;margin-top:14px;flex-wrap:wrap;gap:6px">
+     ${mode==='login'?`<button class="link" data-m="signup">Konto anlegen</button><button class="link" data-m="reset">Passwort vergessen?</button>`:`<button class="link" data-m="login">Zurück zur Anmeldung</button>`}
+    </div></div>`;
+  $('#view').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>authView(b.dataset.m));
+  $('#af').onsubmit=async e=>{e.preventDefault(); const em=$('#em')?.value.trim(), pw=$('#pw')?.value; const btn=e.target.querySelector('button'); btn.disabled=true;
+    let r;
+    if(mode==='login') r=await sb.auth.signInWithPassword({email:em,password:pw});
+    if(mode==='signup') r=await sb.auth.signUp({email:em,password:pw,options:{emailRedirectTo:APP_URL}});
+    if(mode==='reset') r=await sb.auth.resetPasswordForEmail(em,{redirectTo:APP_URL});
+    if(mode==='newpw') r=await sb.auth.updateUser({password:pw});
+    btn.disabled=false;
+    if(r.error) return authView(mode,`<div class="msg err">${esc(deErr(r.error.message))}</div>`);
+    if(mode==='signup'&&!r.data.session) return authView('login','<div class="msg ok">Konto angelegt. Bitte bestätige die E-Mail, die du gleich bekommst, und melde dich dann hier an.</div>');
+    if(mode==='reset') return authView('login','<div class="msg ok">Falls die Adresse registriert ist, ist die E-Mail unterwegs.</div>');
+    S.recovery=false; route();
+  };
+}
+function deErr(m){ if(/Invalid login/i.test(m))return 'E-Mail oder Passwort stimmen nicht.'; if(/Email not confirmed/i.test(m))return 'Die E-Mail-Adresse ist noch nicht bestätigt.'; if(/already registered/i.test(m))return 'Für diese E-Mail gibt es schon ein Konto.'; if(/at least/i.test(m))return 'Das Passwort braucht mindestens 8 Zeichen.'; return m; }
+
+/* ---------- list ---------- */
+function listView(){
+  setTitle('Trainingskarten',false); setTab('karten');
+  const cats=[...new Set(S.cards.map(c=>c.cat))];
+  const f=S.filter;
+  $('#view').innerHTML=`<div class="toolbar"><input type="search" id="q" placeholder="Übung oder Muskel suchen" value="${esc(f.q)}" aria-label="Suche">
+   <button class="chip ${f.fav?'on':''}" id="ffav">★ Favoriten</button><button class="chip ${f.frei?'on':''}" id="ffrei">Ohne Freigabe-Hinweis</button></div>
+   <div class="chips"><button class="chip ${!f.cat?'on':''}" data-cat="">Alle</button>${cats.map(c=>`<button class="chip ${f.cat===c?'on':''}" style="--c:${S.cats[c]}" data-cat="${esc(c)}">${esc(c)}</button>`).join('')}</div>
+   <p class="count" id="cnt"></p><div class="grid" id="grid"></div>`;
+  const draw=()=>{ const q=f.q.toLowerCase();
+    const L=S.cards.filter(c=>(!f.cat||c.cat===f.cat)&&(!f.fav||S.favs.has(c.nr))&&(!f.frei||!c.freigabe)&&(!q||(c.nr+' '+c.title+' '+c.en+' '+c.primary.join(' ')+' '+c.secondary.join(' ')).toLowerCase().includes(q)));
+    $('#cnt').textContent=L.length+(L.length===1?' Übung':' Übungen');
+    $('#grid').innerHTML=L.length?L.map(c=>`<a class="tile" href="#/karte/${c.nr}" style="--c:${col(c)}"><div class="im"><img loading="lazy" src="${img(c.nr)}" alt=""></div>${c.freigabe?'<span class="badge">Freigabe</span>':''}${S.favs.has(c.nr)?'<span class="fav">★</span>':''}<div class="tx"><div class="nr">${c.nr}</div><div class="ti">${esc(c.title)}</div><div class="ca">${esc(c.cat)}</div></div></a>`).join(''):'<div class="empty">Keine Übung passt zu diesem Filter.</div>';
+  };
+  $('#q').oninput=e=>{f.q=e.target.value;draw()};
+  $('#ffav').onclick=()=>{f.fav=!f.fav;listView()}; $('#ffrei').onclick=()=>{f.frei=!f.frei;listView()};
+  $('#view').querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{f.cat=b.dataset.cat;listView()});
+  draw();
+}
+
+/* ---------- detail ---------- */
+function cardHTML(c){
+  const leg=(cls,lab,items)=>items&&items.length?`<div class="leg"><i style="background:var(--${cls})"></i><div><b>${lab}</b><br>${items.map(esc).join('<br>')}</div></div>`:'';
+  const deep=[...c.primary,...c.secondary,...c.stab].some(x=>x.includes('°'));
+  return `<div class="d-top" style="--c:${col(c)}"><div class="panel pic"><img src="${img(c.nr)}" alt="Ausführung ${esc(c.title)}"></div>
+   <div class="panel mus"><img src="${mus(c.nr)}" alt="Beanspruchte Muskulatur">${leg('p','Primär',c.primary)}${leg('s','Unterstützend',c.secondary)}${leg('t','Stabilisierend',c.stab)}${deep?'<div class="deep">° tief liegend, in der Grafik nicht darstellbar</div>':''}</div></div>
+   <div class="secs" style="--c:${col(c)}">
+    <div class="panel sec wide"><h3><span></span>Ausführung</h3><ol>${c.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol></div>
+    <div class="panel sec"><h3><span></span>Atmung</h3>${esc(c.breath)}</div>
+    <div class="panel sec"><h3><span></span>Dosierung &amp; Progression</h3><b>${esc(c.dose)}</b><br>${esc(c.prog)}</div>
+    <div class="panel sec vp"><h3><span></span>VP400</h3>${esc(c.vp)}</div>
+    <div class="panel sec warn"><h3><span></span>HWS / LWS</h3>${esc(c.spine)}</div>
+    ${c.alt?`<div class="panel sec"><h3><span></span>Alternative</h3>${linkify(c.alt)}</div>`:''}
+    <div class="panel sec swim ${c.alt?'':'wide'}"><h3><span></span>Nutzen fürs Schwimmen</h3>${esc(c.swim)}</div>
+   </div>`;
+}
+const linkify=t=>esc(t).replace(/\b(0\d\d|100)\b/g,n=>S.by[n]?`<a href="#/karte/${n}">${n}</a>`:n);
+async function detailView(nr,ctx){
+  const c=S.by[nr]; if(!c) return listView();
+  setTitle(c.nr+' '+c.title,true); setTab(ctx?'plaene':'karten');
+  const isFav=S.favs.has(nr);
+  let stepbar='';
+  if(ctx){ const p=S.plans.find(x=>x.id===ctx.plan); const i=ctx.i, n=p.items.length;
+    stepbar=`<div class="stepbar"><a class="btn ghost small" ${i>0?`href="#/plan/${p.id}/${i-1}"`:'style="visibility:hidden"'}>‹ Zurück</a><div class="prog"><i style="width:${(i+1)/n*100}%"></i></div><b>${i+1} / ${n}</b>${i<n-1?`<a class="btn small" href="#/plan/${p.id}/${i+1}">Weiter ›</a>`:`<a class="btn small" href="#/plan/${p.id}">Fertig</a>`}</div>`; }
+  $('#view').innerHTML=`${stepbar}<div class="d-head" style="--c:${col(c)}"><span class="nrb">${c.nr}</span><div><h2>${esc(c.title)}</h2><div class="en">${esc(c.en)}</div><div class="cat">${esc(c.cat)}</div></div>
+    <div class="d-actions"><button class="btn ghost small" id="favB">${isFav?'★ Favorit':'☆ Favorit'}</button><button class="btn ghost small" id="planB">+ Plan</button></div></div>
+    ${cardHTML(c)}
+    <div class="panel" style="margin-top:14px"><h3 style="margin:0 0 10px">Training eintragen</h3>
+     <form id="lf" class="logform"><div class="field"><label for="ld">Datum</label><input id="ld" type="date" value="${new Date().toLocaleDateString('sv')}"></div>
+      <div class="field"><label for="ls">Sätze</label><input id="ls" type="number" min="0" inputmode="numeric" placeholder="2"></div>
+      <div class="field"><label for="lr">Wiederholungen / Zeit</label><input id="lr" type="text" placeholder="10 / 30 s"></div>
+      <div class="field"><label for="lw">Gewicht / Stufe</label><input id="lw" type="text" placeholder="4 kg"></div>
+      <div class="field wide"><label for="ln">Notiz</label><input id="ln" type="text" placeholder="z. B. Rücken gut, nächstes Mal mehr"></div>
+      <button class="btn" type="submit">Eintragen</button></form>
+     <div id="hist"></div></div>
+    <p class="note">Allgemeine Trainingsorientierung, keine medizinische Freigabe. Bei ausstrahlenden Schmerzen, Taubheit oder Schwäche abbrechen und ärztlich abklären.</p>`;
+  $('#favB').onclick=async()=>{ if(S.favs.has(nr)){await sb.from('tk_favorites').delete().eq('nr',nr);S.favs.delete(nr)}else{await sb.from('tk_favorites').insert({nr});S.favs.add(nr)} $('#favB').textContent=S.favs.has(nr)?'★ Favorit':'☆ Favorit'; };
+  $('#planB').onclick=()=>addToPlan(nr);
+  $('#lf').onsubmit=async e=>{e.preventDefault(); const d=$('#ld').value; const row={nr,sets:$('#ls').value?+$('#ls').value:null,reps:$('#lr').value||null,weight:$('#lw').value||null,note:$('#ln').value||null,done_at:d?new Date(d+'T12:00:00').toISOString():new Date().toISOString()};
+    const {error}=await sb.from('tk_log').insert(row); if(error) return alert('Speichern fehlgeschlagen: '+error.message); ['#ls','#lr','#lw','#ln'].forEach(s=>$(s).value=''); hist(); };
+  const hist=async()=>{ const {data}=await sb.from('tk_log').select('*').eq('nr',nr).order('done_at',{ascending:false}).limit(20);
+    $('#hist').innerHTML=data&&data.length?`<table class="hist"><tr><th>Datum</th><th>Sätze</th><th>Wdh.</th><th>Gewicht</th><th>Notiz</th><th></th></tr>${data.map(r=>`<tr><td>${new Date(r.done_at).toLocaleDateString('de-DE')}</td><td>${r.sets??''}</td><td>${esc(r.reps)}</td><td>${esc(r.weight)}</td><td>${esc(r.note)}</td><td><button class="x" data-del="${r.id}">Löschen</button></td></tr>`).join('')}</table>`:'<p class="count" style="margin-top:10px">Noch keine Einträge für diese Übung.</p>';
+    $('#hist').querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{ if(!confirm('Eintrag löschen?'))return; await sb.from('tk_log').delete().eq('id',b.dataset.del); hist(); }); };
+  hist(); window.scrollTo(0,0);
+}
+function addToPlan(nr){
+  const d=$('#dlg');
+  d.innerHTML=`<h3 style="margin-top:0">Zu Plan hinzufügen</h3>${S.plans.length?S.plans.map(p=>`<button class="btn ghost" style="width:100%;margin-bottom:8px;justify-content:flex-start" data-p="${p.id}">${esc(p.name)} <span style="color:var(--muted);margin-left:auto">${p.items.length}</span></button>`).join(''):'<p class="count">Noch kein Plan vorhanden.</p>'}
+   <div class="field" style="margin-top:10px"><label for="np">Neuer Plan</label><input id="np" type="text" placeholder="z. B. Rücken & Rumpf"></div>
+   <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn ghost" id="dc">Abbrechen</button><button class="btn" id="dn">Neuen Plan anlegen</button></div>`;
+  d.showModal();
+  $('#dc').onclick=()=>d.close();
+  d.querySelectorAll('[data-p]').forEach(b=>b.onclick=async()=>{const p=S.plans.find(x=>x.id===b.dataset.p); if(!p.items.includes(nr)){p.items=[...p.items,nr]; await sb.from('tk_plans').update({items:p.items}).eq('id',p.id);} d.close(); toast('Zu „'+p.name+'“ hinzugefügt');});
+  $('#dn').onclick=async()=>{const name=$('#np').value.trim(); if(!name)return $('#np').focus(); const {data,error}=await sb.from('tk_plans').insert({name,items:[nr]}).select().single(); if(error)return alert(error.message); S.plans.push(data); d.close(); toast('Plan „'+name+'“ angelegt');};
+}
+function toast(t){const e=document.createElement('div');e.textContent=t;e.style.cssText='position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1f2430;color:#fff;padding:10px 16px;border-radius:10px;z-index:50;font-weight:600';document.body.appendChild(e);setTimeout(()=>e.remove(),2200);}
+
+/* ---------- plans ---------- */
+function plansView(){
+  setTitle('Trainingspläne',false); setTab('plaene');
+  $('#view').innerHTML=`<div class="toolbar"><input id="np" type="text" placeholder="Name für neuen Plan" style="flex:1 1 260px"><button class="btn" id="npb">Plan anlegen</button></div>
+   ${S.plans.length?S.plans.map(p=>`<a class="plan" href="#/plan/${p.id}"><b>${esc(p.name)}</b><span class="count" style="margin:0">${p.items.length} Übungen</span><span>›</span></a>`).join(''):'<div class="empty">Noch keine Pläne. Lege einen Plan an oder tippe auf einer Karte auf „+ Plan“.</div>'}`;
+  $('#npb').onclick=async()=>{const name=$('#np').value.trim(); if(!name)return $('#np').focus(); const {data,error}=await sb.from('tk_plans').insert({name,items:[]}).select().single(); if(error)return alert(error.message); S.plans.push(data); location.hash='#/plan/'+data.id;};
+}
+function planView(id){
+  const p=S.plans.find(x=>x.id===id); if(!p) return plansView();
+  setTitle(p.name,true); setTab('plaene');
+  const save=()=>sb.from('tk_plans').update({items:p.items,name:p.name}).eq('id',p.id);
+  const draw=()=>{ $('#view').innerHTML=`<div class="toolbar">${p.items.length?`<a class="btn" href="#/plan/${p.id}/0">▶ Training starten</a>`:''}<button class="btn ghost" id="addf">Favoriten hinzufügen</button><button class="btn ghost" id="ren">Umbenennen</button><button class="btn ghost" id="delp" style="color:#b42318">Plan löschen</button></div>
+    ${p.items.length?p.items.map((nr,i)=>{const c=S.by[nr];return c?`<div class="pitem" style="--c:${col(c)}"><img src="${img(nr)}" alt=""><a class="t" href="#/plan/${p.id}/${i}" style="color:inherit;text-decoration:none">${nr} ${esc(c.title)}<br><span class="count" style="font-weight:400">${esc(c.dose)}</span></a><button data-up="${i}" aria-label="Nach oben">↑</button><button data-dn="${i}" aria-label="Nach unten">↓</button><button data-rm="${i}" aria-label="Entfernen">✕</button></div>`:''}).join(''):'<div class="empty">Der Plan ist noch leer. Öffne eine Karte und tippe auf „+ Plan“.</div>'}`;
+    $('#view').querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{const i=+b.dataset.up;if(i>0){[p.items[i-1],p.items[i]]=[p.items[i],p.items[i-1]];save();draw();}});
+    $('#view').querySelectorAll('[data-dn]').forEach(b=>b.onclick=()=>{const i=+b.dataset.dn;if(i<p.items.length-1){[p.items[i+1],p.items[i]]=[p.items[i],p.items[i+1]];save();draw();}});
+    $('#view').querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{p.items.splice(+b.dataset.rm,1);save();draw();});
+    $('#addf').onclick=()=>{const add=[...S.favs].sort().filter(n=>!p.items.includes(n)); if(!add.length)return toast('Keine neuen Favoriten'); p.items.push(...add); save(); draw();};
+    $('#ren').onclick=()=>{const n=prompt('Neuer Name',p.name); if(n&&n.trim()){p.name=n.trim();save();setTitle(p.name,true);}};
+    $('#delp').onclick=async()=>{ if(!confirm('Plan „'+p.name+'“ löschen?'))return; await sb.from('tk_plans').delete().eq('id',p.id); S.plans=S.plans.filter(x=>x!==p); location.hash='#/plaene'; };
+  }; draw();
+}
+
+/* ---------- log ---------- */
+async function logView(){
+  setTitle('Trainingsprotokoll',false); setTab('protokoll');
+  $('#view').innerHTML='<p class="count">Lädt …</p>';
+  const {data,error}=await sb.from('tk_log').select('*').order('done_at',{ascending:false}).limit(500);
+  if(error){$('#view').innerHTML=`<div class="msg err">${esc(error.message)}</div>`;return;}
+  if(!data.length){$('#view').innerHTML='<div class="empty">Noch keine Einträge. Trag dein Training direkt auf einer Karte ein.</div>';return;}
+  const groups={}; data.forEach(r=>{const d=new Date(r.done_at).toLocaleDateString('de-DE',{weekday:'long',day:'2-digit',month:'2-digit',year:'numeric'});(groups[d]=groups[d]||[]).push(r)});
+  $('#view').innerHTML=`<div class="toolbar"><button class="btn ghost small" id="csv">Als CSV exportieren</button></div>`+Object.entries(groups).map(([d,rs])=>`<div class="panel" style="margin-bottom:12px"><h3 style="margin:0 0 6px;font-size:16px">${d}</h3><table class="hist"><tr><th>Übung</th><th>Sätze</th><th>Wdh.</th><th>Gewicht</th><th>Notiz</th></tr>${rs.map(r=>{const c=S.by[r.nr];return `<tr><td><a href="#/karte/${r.nr}">${r.nr} ${esc(c?c.title:'')}</a></td><td>${r.sets??''}</td><td>${esc(r.reps)}</td><td>${esc(r.weight)}</td><td>${esc(r.note)}</td></tr>`}).join('')}</table></div>`).join('');
+  $('#csv').onclick=()=>{const rows=[['Datum','Nr','Übung','Sätze','Wiederholungen','Gewicht','Notiz'],...data.map(r=>[new Date(r.done_at).toLocaleDateString('de-DE'),r.nr,S.by[r.nr]?.title||'',r.sets??'',r.reps||'',r.weight||'',r.note||''])];
+    const csv='﻿'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\n'); const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download='trainingsprotokoll.csv'; a.click();};
+}
+
+/* ---------- timer ---------- */
+let T={sec:90,left:0,iv:null};
+const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+function beep(){try{const a=new (window.AudioContext||window.webkitAudioContext)();[0,.35,.7].forEach(t=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=880;o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(.25,a.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+t+.3);o.start(a.currentTime+t);o.stop(a.currentTime+t+.3)})}catch(e){} try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}}
+function tUpd(){ $('#tDisp').textContent=fmt(T.iv?T.left:T.sec); $('#timerLbl').textContent=T.iv?fmt(T.left):'Pause'; }
+$('#timerBtn').onclick=()=>{$('#timer').classList.remove('hidden');tUpd()};
+$('#tClose').onclick=()=>$('#timer').classList.add('hidden');
+const tMark=()=>document.querySelectorAll('#timer [data-sec]').forEach(x=>x.classList.toggle('on',+x.dataset.sec===T.sec));
+document.querySelectorAll('#timer [data-sec]').forEach(b=>b.onclick=()=>{T.sec=+b.dataset.sec; tMark(); if(!T.iv) tUpd();}); tMark();
+$('#tStart').onclick=()=>{clearInterval(T.iv); T.left=T.sec; const end=Date.now()+T.sec*1000; T.iv=setInterval(()=>{T.left=Math.max(0,Math.round((end-Date.now())/1000)); tUpd(); if(T.left<=0){clearInterval(T.iv);T.iv=null;beep();tUpd();$('#timerLbl').textContent='Fertig';$('#timer').classList.remove('hidden');$('#tDisp').textContent='0:00';}},250); tUpd();};
+$('#tStop').onclick=()=>{clearInterval(T.iv);T.iv=null;tUpd();};
+
+/* ---------- router ---------- */
+async function route(){
+  if(S.recovery) return authView('newpw');
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session){ S.user=null; return authView('login'); }
+  if(!S.user||S.user.id!==session.user.id){ S.user=session.user; shell(true); $('#view').innerHTML='<p class="count">Karten werden geladen …</p>';
+    const ok=await loadCards().catch(()=>false);
+    if(!ok){ shell(false); $('#view').innerHTML=`<div class="auth"><h2>Noch nicht freigeschaltet</h2><p class="sub">Du bist als ${esc(session.user.email)} angemeldet, aber dieses Konto hat noch keinen Zugriff auf die Trainingskarten.</p><button class="btn" id="lo">Abmelden</button></div>`; $('#lo').onclick=async()=>{await sb.auth.signOut();S.user=null;route()}; return; }
+    await loadUserData(); }
+  shell(true);
+  const h=location.hash.replace(/^#\/?/,'').split('/');
+  if(h[0]==='karte') return detailView(h[1]);
+  if(h[0]==='plaene') return plansView();
+  if(h[0]==='plan'&&h[2]!==undefined){ const p=S.plans.find(x=>x.id===h[1]); if(p&&p.items[+h[2]]) return detailView(p.items[+h[2]],{plan:p.id,i:+h[2]}); }
+  if(h[0]==='plan') return planView(h[1]);
+  if(h[0]==='protokoll') return logView();
+  return listView();
+}
+sb.auth.onAuthStateChange((ev)=>{ if(ev==='PASSWORD_RECOVERY'){S.recovery=true; route();} if(ev==='SIGNED_OUT'){S.user=null;} });
+window.addEventListener('hashchange',route);
+route();
+if('serviceWorker' in navigator){ try{navigator.serviceWorker.register('sw.js')}catch(e){} }
+</script>
+</body>
+</html>
